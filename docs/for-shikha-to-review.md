@@ -28,7 +28,7 @@ All of it can be changed in Pages CMS under **Pages**.
 
 The print archive now has its own page, laid out like the front page of a newspaper, at `/archive/`.
 
-**Hindustan Times.** All ten pieces are published in full. Each page shows the clipping itself, cropped to her article, and the full text set again from the clipping, word for word. Amar asked for this. The newspaper and its photographers hold rights in the pages and the photographs, so this is Shikha's call to confirm: each piece has three switches in Pages CMS (full text, scan, photograph) and any of them can be turned off at any time.
+**Hindustan Times.** All eleven pieces are published in full. Each page shows the clipping itself, cropped to her article, and the full text set again from the clipping, word for word. Amar asked for this. The newspaper and its photographers hold rights in the pages and the photographs, so this is Shikha's call to confirm: each piece has three switches in Pages CMS (full text, scan, photograph) and any of them can be turned off at any time.
 
 **Magazines.** The magazine pieces are published in full as well, each beside an image of the page as printed. The Dataquest and Good Governance text comes straight from the text inside the original PDFs, so it is exact. The three Sustainuance pieces were read from phone photographs of the spreads, which are small, so they deserve a read-through. Boxes and charts that ran with a story follow it below a double rule. Amar asked for this too, and the same switches apply.
 
@@ -47,6 +47,8 @@ The print archive now has its own page, laid out like the front page of a newspa
 - "Give your old clothes a new look": the year the first tailor's shop opened is blurred. It is shown as "1935 [the year is blurred in the clipping]". It could also be 1985, and the same sentence calls the shops "three decades old".
 - "Online voices of change": glare covers three small words in the second paragraph. They are given as "two websites that have set out" and "reading through the pages of the website shows that their intent is clear".
 - "Water's tech stewards": "The site where the tanker is parked" is squeezed into the fold of the magazine. "side" cannot be ruled out.
+- "Price-less accounts": glare covers parts of three words. They are given as "We have heard the adage", "a farmer's door" and "the state of Maharashtra".
+- **The headline of the student flats piece.** The photograph cuts off the top of the headline, so only the feet of the letters show. Matched against the same typeface in her other clippings, it reads "All I need is a room some..." and the page is published as "All I need is a room somewhere". The last letters are outside the photograph, so the ending is an inference. Please confirm or correct the headline. It is the Title field of that entry.
 
 **Shared credits.** "25 Young Minds" is credited in print to Shikha Das and H Chethana Gadiyar together, and nothing on the page says who wrote which profile. All 25 profiles are shown under both names. "Invest, Explore, and Some More" is credited to Shikha Das "with inputs from Stuti Das", and the page says so.
 

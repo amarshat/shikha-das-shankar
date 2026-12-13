@@ -1,0 +1,599 @@
+# Pages CMS configuration (https://pagescms.org)
+#
+# This file decides what Shikha sees when she signs in at app.pagescms.org.
+# Only writing, photographs and page copy are exposed. Templates, styles,
+# workflows and this file itself are not editable from the CMS.
+#
+# The choices offered below (subjects, forms, layouts) must stay in step with
+# src/lib/taxonomy.ts, which the website build checks them against.
+
+settings:
+  content:
+    # Keep any field this file does not describe, instead of dropping it on save.
+    merge: true
+  # The configuration editor is hidden in the CMS. Edit this file in Git.
+  config: false
+  commit:
+    templates:
+      create: 'Add {filename} (via Pages CMS)'
+      update: 'Update {filename} (via Pages CMS)'
+      delete: 'Remove {filename} (via Pages CMS)'
+      rename: 'Rename {oldFilename} to {newFilename} (via Pages CMS)'
+
+media:
+  - name: uploads
+    label: Photographs
+    input: public/uploads
+    output: /uploads
+    extensions: [jpg, jpeg, png, webp]
+    rename: safe
+    maxsize: 8MB
+
+components:
+  subjects:
+    label: Subjects
+    description: What the piece is about. Choose one or two.
+    type: select
+    options:
+      multiple: true
+      values:
+        - { value: people-and-society, label: People and Society }
+        - { value: food-and-culture, label: Food and Culture }
+        - { value: technology-and-society, label: Technology and Society }
+        - { value: family-and-sustainable-living, label: Family and Sustainable Living }
+
+  form:
+    label: Form
+    description: What kind of writing it is.
+    type: select
+    required: true
+    options:
+      values:
+        - { value: feature, label: Feature }
+        - { value: profile, label: Profile }
+        - { value: essay, label: Personal essay }
+        - { value: review, label: Review }
+        - { value: interview, label: Interview }
+        - { value: cover-story, label: Cover story }
+        - { value: city-report, label: City report }
+        - { value: event, label: Event coverage }
+        - { value: news, label: News }
+        - { value: case-study, label: Case study }
+        - { value: column, label: Column }
+
+  summary:
+    label: Short summary
+    description: One to three sentences in your own words. Shown under the headline and in lists.
+    type: text
+    required: true
+    options:
+      maxlength: 400
+
+  cover:
+    label: Cover photograph
+    description: Optional. Only use a photograph you took or have permission to use.
+    type: image
+    options:
+      media: uploads
+
+  coverAlt:
+    label: Photograph description
+    description: A sentence describing the photograph for readers who cannot see it.
+    type: string
+
+  coverCredit:
+    label: Photograph credit
+    description: 'For example: Photograph by Jane Doe'
+    type: string
+
+  featured:
+    label: Feature on the home page
+    type: boolean
+    default: false
+
+  featuredOrder:
+    label: Position among featured pieces
+    description: 1 comes first. Leave empty if it does not matter.
+    type: number
+
+  published:
+    label: Published on the website
+    description: Keep this off while you are working. Turn it on and save to publish. Turn it off and save to take the piece down.
+    type: boolean
+    default: false
+
+content:
+  - name: writing
+    label: Writing
+    type: group
+    items:
+      - name: journal
+        label: Journal
+        type: collection
+        path: src/content/journal
+        filename: '{primary}.md'
+        subfolders: false
+        view:
+          primary: title
+          fields: [title, date, published]
+          sort: [date, title]
+          search: [title, description]
+          default:
+            sort: date
+            order: desc
+        operations:
+          rename: false
+          delete: false
+        fields:
+          - name: title
+            label: Title
+            type: string
+            required: true
+          - name: description
+            component: summary
+          - name: date
+            label: Date
+            type: date
+            required: true
+            options:
+              format: yyyy-MM-dd
+          - name: genre
+            component: form
+            default: essay
+          - name: topics
+            component: subjects
+          - name: cover
+            component: cover
+          - name: coverAlt
+            component: coverAlt
+          - name: coverCredit
+            component: coverCredit
+          - name: firstPublishedIn
+            label: First published in
+            description: Only if this piece first appeared somewhere else.
+            type: string
+          - name: firstPublishedUrl
+            label: Link to where it first appeared
+            type: string
+            pattern:
+              regex: '^https?://.+'
+              message: Paste the full web address, starting with https://
+          - name: featured
+            component: featured
+          - name: published
+            component: published
+          - name: body
+            label: The piece
+            description: Write here. Use the toolbar for headings, quotations, links and photographs.
+            type: rich-text
+            required: true
+            options:
+              media: uploads
+
+      - name: published
+        label: Published elsewhere
+        type: collection
+        path: src/content/published
+        filename: '{primary}.md'
+        subfolders: false
+        view:
+          primary: title
+          fields: [title, publication, date, published]
+          sort: [date, title, publication]
+          search: [title, publication, description]
+          default:
+            sort: date
+            order: desc
+        operations:
+          rename: false
+          delete: false
+        fields:
+          - name: title
+            label: Headline
+            description: Exactly as it was published.
+            type: string
+            required: true
+          - name: publication
+            label: Publication
+            type: string
+            required: true
+            default: NRI Pulse
+          - name: url
+            label: Link to the article
+            type: string
+            required: true
+            pattern:
+              regex: '^https?://.+'
+              message: Paste the full web address, starting with https://
+          - name: date
+            label: Date published
+            type: date
+            options:
+              format: yyyy-MM-dd
+          - name: genre
+            component: form
+            default: feature
+          - name: topics
+            component: subjects
+          - name: description
+            component: summary
+          - name: firstLine
+            label: Opening line
+            description: Optional. The first sentence of the article, word for word. It is shown as a quotation.
+            type: text
+          - name: series
+            label: Series
+            description: 'Optional. For example: Single Women Series, Part 2'
+            type: string
+          - name: featured
+            component: featured
+          - name: featuredOrder
+            component: featuredOrder
+          - name: published
+            component: published
+            default: true
+
+      - name: archive
+        label: Print archive
+        type: collection
+        path: src/content/archive
+        filename: '{primary}.md'
+        subfolders: false
+        view:
+          primary: title
+          fields: [title, publication, medium, published]
+          sort: [title, publication, date]
+          search: [title, publication, description]
+          default:
+            sort: title
+            order: asc
+        operations:
+          rename: false
+          delete: false
+        fields:
+          - name: title
+            label: Headline
+            description: As printed.
+            type: string
+            required: true
+          - name: deck
+            label: Standfirst
+            description: The line under the headline, as printed. Optional.
+            type: text
+          - name: kicker
+            label: Section label
+            description: 'The small label above the headline. For example: Profile, In Focus, Cover Story'
+            type: string
+          - name: subject
+            label: Person or place named with the label
+            description: 'For example: Santosh Kumar, or Mount Kailash. Optional.'
+            type: string
+          - name: publication
+            label: Publication
+            type: string
+            required: true
+          - name: medium
+            label: Medium
+            type: select
+            required: true
+            options:
+              values:
+                - { value: newspaper, label: Newspaper }
+                - { value: magazine, label: Magazine }
+          - name: originalByline
+            label: Byline as printed
+            type: string
+            default: Shikha Das
+          - name: date
+            label: Exact date printed
+            description: Only if the full date is known. Never guess.
+            type: date
+            default: ''
+            options:
+              format: yyyy-MM-dd
+          - name: year
+            label: Month or year
+            description: 'Use this when only part of the date is known. For example: April 2010, or 2007. Leave both empty if unknown.'
+            type: string
+          - name: genre
+            component: form
+            default: feature
+          - name: topics
+            component: subjects
+          - name: description
+            component: summary
+          - name: pullQuote
+            label: Pull quote
+            description: Optional. One short quotation from the piece, word for word.
+            type: text
+          - name: layout
+            label: Page layout
+            description: How the restored edition is arranged when the full text is shown.
+            type: select
+            default: standard-print
+            options:
+              values:
+                - { value: profile-photo-led, label: Profile }
+                - { value: civic-report, label: City report with subheadings }
+                - { value: standard-print, label: Standard newspaper story }
+                - { value: interview, label: Interview }
+                - { value: magazine-feature, label: Magazine feature }
+          - name: featured
+            component: featured
+          - name: featuredOrder
+            component: featuredOrder
+          - name: published
+            component: published
+            default: true
+          - name: fullTextCleared
+            label: I may republish the full text
+            description: Turn on only when you hold, or have been given, the right to republish this article. While it is off, the website shows the headline and summary only, whatever is typed below.
+            type: boolean
+            default: false
+          - name: scan
+            label: Scan of the clipping
+            description: Crop it to your article only, without the stories around it.
+            type: image
+            options:
+              media: uploads
+          - name: scanAlt
+            label: Scan description
+            type: string
+          - name: scanCleared
+            label: I may show the scan
+            description: While this is off, the scan is not shown on the website.
+            type: boolean
+            default: false
+          - name: cover
+            label: Photograph that ran with the piece
+            type: image
+            options:
+              media: uploads
+          - name: coverAlt
+            component: coverAlt
+          - name: coverCredit
+            component: coverCredit
+          - name: photosCleared
+            label: I may show the photograph
+            description: Photographs usually belong to the photographer or the publication. While this is off, it is not shown.
+            type: boolean
+            default: false
+          - name: body
+            label: Full text
+            description: The article as printed. Anything saved here is stored in the website's public files even while unpublished, so add it only once you may republish it.
+            type: rich-text
+            options:
+              media: uploads
+
+      - name: podcasts
+        label: Podcast episodes
+        type: collection
+        path: src/content/podcasts
+        filename: '{primary}.md'
+        subfolders: false
+        view:
+          primary: title
+          fields: [title, series, published]
+          search: [title, series]
+        operations:
+          rename: false
+          delete: false
+        fields:
+          - name: title
+            label: Episode title
+            type: string
+            required: true
+          - name: series
+            label: Podcast
+            type: string
+            required: true
+            default: HerMunzill
+          - name: seriesTagline
+            label: Podcast tagline
+            type: string
+          - name: role
+            label: Hosts
+            description: 'For example: Co-hosted by Vandana and Shikha'
+            type: string
+          - name: url
+            label: Link to the episode
+            description: A YouTube link plays on the page. Any other link is shown as a link.
+            type: string
+            required: true
+            pattern:
+              regex: '^https?://.+'
+              message: Paste the full web address, starting with https://
+          - name: date
+            label: Date released
+            type: date
+            default: ''
+            options:
+              format: yyyy-MM-dd
+          - name: description
+            label: Description
+            type: text
+            required: true
+          - name: featured
+            component: featured
+          - name: published
+            component: published
+            default: true
+
+  - name: pages
+    label: Pages
+    type: group
+    items:
+      - name: home
+        label: Home page
+        type: file
+        path: src/content/pages/home.md
+        operations: false
+        fields:
+          - { name: headline, label: Headline, type: string, required: true, description: 'Put *asterisks* around a word or phrase to set it in italics.' }
+          - { name: intro, label: Introduction, type: text, required: true }
+          - { name: primaryCta, label: First button, type: string, required: true }
+          - { name: secondaryCta, label: Second button, type: string, required: true }
+          - { name: portrait, label: Portrait, type: image, options: { media: uploads } }
+          - { name: portraitAlt, label: Portrait description, type: string }
+          - { name: portraitCaption, label: Portrait caption, type: string }
+          - { name: storiesLabel, label: 'Stories: small label', type: string, required: true }
+          - { name: storiesHeading, label: 'Stories: heading', type: string, required: true }
+          - { name: storiesIntro, label: 'Stories: introduction', type: text, required: true }
+          - { name: topicsLabel, label: 'Subjects: small label', type: string, required: true }
+          - { name: topicsHeading, label: 'Subjects: heading', type: string, required: true }
+          - { name: archiveLabel, label: 'Archive: small label', type: string, required: true }
+          - { name: archiveHeading, label: 'Archive: heading', type: string, required: true }
+          - { name: archiveIntro, label: 'Archive: introduction', type: text, required: true }
+          - { name: aboutLabel, label: 'About: small label', type: string, required: true }
+          - { name: aboutQuote, label: 'About: quotation', type: text, required: true }
+          - { name: aboutText, label: 'About: paragraph', type: text, required: true }
+          - { name: aboutPortrait, label: 'About: photograph', type: image, options: { media: uploads } }
+          - { name: aboutPortraitAlt, label: 'About: photograph description', type: string }
+          - { name: lifeLabel, label: 'Life stories: small label', type: string, required: true }
+          - { name: lifeHeading, label: 'Life stories: heading', type: string, required: true }
+          - { name: lifeText, label: 'Life stories: paragraph', type: text, required: true }
+          - { name: lifeCta, label: 'Life stories: button', type: string, required: true }
+          - { name: podcastLabel, label: 'Podcast: small label', type: string, required: true }
+          - { name: podcastHeading, label: 'Podcast: line', type: text, required: true }
+          - { name: closingHeading, label: 'Closing: heading', type: string, required: true }
+          - { name: closingText, label: 'Closing: paragraph', type: text, required: true }
+          - { name: closingCta, label: 'Closing: button', type: string, required: true }
+          - { name: closingNote, label: 'Closing: small note', type: string }
+
+      - name: about
+        label: About page
+        type: file
+        path: src/content/pages/about.md
+        operations: false
+        fields:
+          - { name: label, label: Small label, type: string, required: true }
+          - { name: heading, label: Heading, type: string, required: true, description: 'Put *asterisks* around a phrase to set it in italics.' }
+          - { name: pullQuote, label: Quotation shown beside the second photograph, type: text }
+          - { name: portrait, label: Portrait, type: image, options: { media: uploads } }
+          - { name: portraitAlt, label: Portrait description, type: string }
+          - { name: secondPortrait, label: Second photograph, type: image, options: { media: uploads } }
+          - { name: secondPortraitAlt, label: Second photograph description, type: string }
+          - name: details
+            label: In brief
+            description: The short list beside your story.
+            type: object
+            list: true
+            fields:
+              - { name: label, label: Label, type: string, required: true }
+              - { name: text, label: Detail, type: string, required: true }
+          - { name: closingHeading, label: Closing heading, type: string }
+          - { name: closingCta, label: Closing button, type: string }
+          - name: body
+            label: Your story
+            type: rich-text
+            required: true
+            options:
+              media: uploads
+
+      - name: life-stories
+        label: Life Stories page
+        type: file
+        path: src/content/pages/life-stories.md
+        operations: false
+        fields:
+          - { name: label, label: Small label, type: string, required: true }
+          - { name: heading, label: Heading, type: string, required: true, description: 'Put *asterisks* around a phrase to set it in italics.' }
+          - { name: intro, label: Introduction, type: text, required: true }
+          - { name: portrait, label: Portrait, type: image, options: { media: uploads } }
+          - { name: portraitAlt, label: Portrait description, type: string }
+          - { name: whyHeading, label: 'Why: heading', type: text, required: true }
+          - { name: whyText, label: 'Why: paragraphs', type: text, list: true }
+          - { name: quote, label: Large quotation, type: text }
+          - { name: offeringsHeading, label: 'Offerings: small label', type: string, required: true }
+          - name: offerings
+            label: Offerings
+            type: object
+            list: true
+            fields:
+              - { name: title, label: Title, type: string, required: true }
+              - { name: text, label: Description, type: text, required: true }
+          - { name: processLabel, label: 'Process: small label', type: string, required: true }
+          - { name: processHeading, label: 'Process: heading', type: string, required: true }
+          - { name: processIntro, label: 'Process: introduction', type: text }
+          - name: steps
+            label: Steps
+            type: object
+            list: true
+            fields:
+              - { name: title, label: Title, type: string, required: true }
+              - { name: text, label: Description, type: text, required: true }
+          - { name: promiseHeading, label: 'Promises: heading', type: string, required: true }
+          - name: promises
+            label: Promises
+            type: object
+            list: true
+            fields:
+              - { name: title, label: Title, type: string, required: true }
+              - { name: text, label: Description, type: text, required: true }
+          - { name: exampleHeading, label: 'Related writing: heading', type: string }
+          - { name: exampleText, label: 'Related writing: paragraph', type: text }
+          - { name: closingHeading, label: 'Closing: heading', type: string, required: true }
+          - { name: closingText, label: 'Closing: paragraph', type: text }
+          - { name: closingCta, label: 'Closing: button', type: string, required: true }
+
+      - name: contact
+        label: Contact page
+        type: file
+        path: src/content/pages/contact.md
+        operations: false
+        fields:
+          - { name: label, label: Small label, type: string, required: true }
+          - { name: heading, label: Heading, type: string, required: true, description: 'Put *asterisks* around a word to set it in italics.' }
+          - { name: intro, label: Introduction, type: text, required: true }
+          - { name: portrait, label: Photograph, type: image, options: { media: uploads } }
+          - { name: portraitAlt, label: Photograph description, type: string }
+          - { name: formHeading, label: 'Note: heading', type: string, required: true }
+          - { name: formNote, label: 'Note: how it works', type: text, required: true }
+          - { name: projectTypes, label: Kinds of project offered in the list, type: string, list: true }
+          - { name: privacyNote, label: Privacy reassurance, type: text, required: true }
+
+      - name: writing-page
+        label: Writing and Podcasts pages
+        type: file
+        path: src/content/pages/writing.md
+        operations: false
+        fields:
+          - { name: label, label: 'Writing: small label', type: string, required: true }
+          - { name: heading, label: 'Writing: heading', type: string, required: true }
+          - { name: intro, label: 'Writing: introduction', type: text, required: true }
+          - { name: podcastsLabel, label: 'Podcasts: small label', type: string, required: true }
+          - { name: podcastsHeading, label: 'Podcasts: heading', type: text, required: true }
+          - { name: podcastsIntro, label: 'Podcasts: introduction', type: text, required: true }
+
+      - name: site
+        label: Name, contact details and subjects
+        type: file
+        path: src/content/pages/site.md
+        operations: false
+        fields:
+          - { name: name, label: Name, type: string, required: true }
+          - { name: designation, label: Designation, type: string, required: true }
+          - { name: description, label: One-sentence description for search engines, type: text, required: true }
+          - { name: location, label: Location, type: string, required: true }
+          - { name: email, label: Email address, type: string, required: true }
+          - name: social
+            label: Links to your profiles
+            type: object
+            list: true
+            fields:
+              - { name: label, label: Name, type: string, required: true }
+              - { name: url, label: Link, type: string, required: true }
+          - { name: footerLine, label: Line at the foot of every page, type: string }
+          - { name: rightsNote, label: Rights note at the foot of every page, type: text }
+          - { name: shareImage, label: Picture shown when the site is shared, type: image, options: { media: uploads } }
+          - name: topics
+            label: Subjects
+            description: The four subjects you write about. Titles and descriptions can be changed here. Adding a new subject needs a small change to the website itself.
+            type: object
+            list:
+              min: 4
+              max: 4
+            fields:
+              - { name: slug, label: Internal name, type: string, readonly: true }
+              - { name: title, label: Title, type: string, required: true }
+              - { name: description, label: Description, type: text, required: true }

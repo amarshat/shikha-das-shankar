@@ -17,6 +17,11 @@ const { story, topicTitles } = Astro.props;
 const when = publishedLabel(story);
 const readable = story.canRead;
 const isMagazine = story.medium === 'magazine';
+const reconstructionNote =
+  `Digital reconstruction of the original print article. First published in ${story.publication}` +
+  (when ? `, ${when}` : '') +
+  (story.originalByline ? `, under the byline ${story.originalByline}` : '') +
+  '. The words are as printed. The layout is a modern reading of the page, not a facsimile.';
 const facts = [
   ['Publication', story.publication],
   ['Published', when],
@@ -84,12 +89,7 @@ const facts = [
           <div class="body">
             <slot />
           </div>
-          <p class="note meta">
-            Digital reconstruction of the original print article. First published in {story.publication}
-            {when && `, ${when}`}
-            {story.originalByline && `, under the byline ${story.originalByline}`}. The words are as printed. The layout is
-            a modern reading of the page, not a facsimile.
-          </p>
+          <p class="note meta">{reconstructionNote}</p>
         </>
       ) : (
         <div class="about">

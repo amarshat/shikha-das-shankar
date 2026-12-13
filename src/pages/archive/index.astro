@@ -1,0 +1,614 @@
+---
+// The print archive, laid out as the front page of a newspaper: a nameplate,
+// a lead story with its clipping, and the rest of the stories in ruled columns.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Closing from '../../components/Closing.astro';
+import { getOpening, getPage, getStories } from '../../lib/catalogue';
+import { genreLabel, storyPath } from '../../lib/labels';
+import type { Story } from '../../lib/policy';
+import { sortTime } from '../../lib/policy';
+import { href, publishedLabel, thumb } from '../../lib/site';
+
+const page = (await getPage('writing')).data;
+const home = (await getPage('home')).data;
+const stories = (await getStories()).filter((story) => !story.isDraft || story.medium === 'newspaper' || story.medium === 'magazine');
+const print = stories.filter((story) => story.medium === 'newspaper' || story.medium === 'magazine');
+
+// Featured pieces lead; within each group the usual order (newest first) holds.
+// Then pieces that have a clipping to show, so the page opens with pictures.
+const rank = (story: Story) => (story.featured ? (story.featuredOrder ?? 50) : story.scan ? 100 : 200);
+const newspaper = print.filter((story) => story.medium === 'newspaper').sort((a, b) => rank(a) - rank(b));
+const magazine = print.filter((story) => story.medium === 'magazine').sort((a, b) => rank(a) - rank(b));
+const lead = newspaper.find((story) => story.scan) ?? newspaper[0] ?? magazine[0];
+const rest = newspaper.filter((story) => story !== lead);
+const magazines = magazine.filter((story) => story !== lead);
+
+const years = print.map((story) => sortTime(story)).filter((time): time is number => time !== undefined).map((time) => new Date(time).getUTCFullYear());
+const span = years.length ? (Math.min(...years) === Math.max(...years) ? `${years[0]}` : `${Math.min(...years)} to ${Math.max(...years)}`) : '';
+const publications = [...new Set(print.map((story) => story.publication))];
+
+const teaser = async (story: Story, length: number) => (await getOpening(story, length)) ?? story.description;
+const leadText = lead ? await teaser(lead, 620) : '';
+const restText = new Map(await Promise.all(rest.map(async (story) => [story.slug, await teaser(story, 300)] as const)));
+const source = (story: Story) => [story.publication, publishedLabel(story)].filter(Boolean).join(', ');
+const action = (story: Story) => (story.canRead ? 'Continue reading' : 'About this piece');
+---
+
+<BaseLayout title={page.archiveName} description={page.archiveStrap ?? home.archiveIntro}>
+  <div class="desk">
+    <div class="wrap">
+      <p class="back meta"><a href={href('/writing/')}>← All writing</a></p>
+
+      <div class="sheet">
+        <header class="masthead">
+          <p class="ears">
+            <span>New Delhi</span>
+            <span>From the archive of Shikha Das Shankar</span>
+            <span>{span}</span>
+          </p>
+          <h1 class="nameplate">{page.archiveName}</h1>
+          <p class="folio">
+            <span>{print.length} pieces</span>
+            <span>{publications.join(' · ')}</span>
+            <span>Byline: Shikha Das</span>
+          </p>
+          {page.archiveStrap && <p class="strap">{page.archiveStrap}</p>}
+        </header>
+
+        {
+          lead && (
+            <article class="lead">
+              <div class="lead-text">
+                <p class="slug">
+                  <span class="kicker">{lead.kicker || genreLabel(lead)}</span>
+                  {lead.subject && <span class="subject">{lead.subject}</span>}
+                </p>
+                <h2 class="lead-headline">
+                  <a href={href(storyPath(lead))}>{lead.title}</a>
+                </h2>
+                {lead.deck && <p class="deck">{lead.deck}</p>}
+                <p class="byline">
+                  <b>{lead.originalByline ?? 'Shikha Das'}</b>
+                  <span>{source(lead)}</span>
+                </p>
+                <p class="opening">{leadText}</p>
+                <p class="turn">
+                  <a href={href(storyPath(lead))}>
+                    {action(lead)} <span aria-hidden="true">→</span>
+                  </a>
+                </p>
+              </div>
+              {lead.scan && (
+                <a class="lead-clip" href={href(storyPath(lead))} aria-label={`Read ${lead.title}`}>
+                  <img src={href(lead.scan)} alt={lead.scanAlt ?? `The original ${lead.publication} clipping: ${lead.title}`} />
+                </a>
+              )}
+            </article>
+          )
+        }
+
+        {
+          rest.length > 0 && (
+            <section aria-labelledby="city-pages">
+              <h2 id="city-pages" class="rule-title">
+                <span>From the city pages</span>
+              </h2>
+              <div class="columns">
+                {rest.map((story) => (
+                  <article class="item">
+                    {story.scan && (
+                      <a class="item-clip" href={href(storyPath(story))} tabindex="-1" aria-hidden="true">
+                        <img src={thumb(story.scan)} alt="" loading="lazy" />
+                      </a>
+                    )}
+                    <p class="slug slug--small">
+                      <span class="kicker">{story.kicker || genreLabel(story)}</span>
+                      {story.subject && <span class="subject">{story.subject}</span>}
+                    </p>
+                    <h3 class="item-headline">
+                      <a href={href(storyPath(story))}>{story.title}</a>
+                    </h3>
+                    {story.deck && <p class="item-deck">{story.deck}</p>}
+                    <p class="item-opening">{restText.get(story.slug)}</p>
+                    <p class="item-foot">
+                      <span>{source(story)}</span>
+                      <a href={href(storyPath(story))}>
+                        {action(story)} <span aria-hidden="true">→</span>
+                      </a>
+                    </p>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )
+        }
+
+        {
+          magazines.length > 0 && (
+            <section aria-labelledby="magazine-desk">
+              <h2 id="magazine-desk" class="rule-title">
+                <span>From the magazine desk</span>
+              </h2>
+              <div class="columns columns--magazine">
+                {magazines.map((story) => (
+                  <article class="item item--magazine">
+                    {story.scan && (
+                      <a class="item-clip" href={href(storyPath(story))} tabindex="-1" aria-hidden="true">
+                        <img src={thumb(story.scan)} alt="" loading="lazy" />
+                      </a>
+                    )}
+                    <p class="item-source">
+                      <b>{story.publication}</b>
+                      {publishedLabel(story) && <span>{publishedLabel(story)}</span>}
+                    </p>
+                    <h3 class="item-headline">
+                      <a href={href(storyPath(story))}>{story.title}</a>
+                    </h3>
+                    {story.deck && <p class="item-deck">{story.deck}</p>}
+                    <p class="item-opening">{story.description}</p>
+                    <p class="item-foot">
+                      <span>{story.kicker || genreLabel(story)}</span>
+                      <a href={href(storyPath(story))}>
+                        {action(story)} <span aria-hidden="true">→</span>
+                      </a>
+                    </p>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )
+        }
+
+        <p class="imprint meta">
+          The clippings are shown as they were printed. Text has been set again from the printed page, word for word.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <Closing heading={home.closingHeading} text={home.closingText} cta={home.closingCta} note={home.closingNote} />
+</BaseLayout>
+
+<style>
+  .desk {
+    padding-block: clamp(1.5rem, 3vw, 2.5rem) var(--section);
+  }
+
+  .back {
+    margin: 0 0 1.25rem;
+  }
+
+  .back a {
+    color: var(--stone);
+    text-decoration: none;
+  }
+
+  .back a:hover {
+    color: var(--ink);
+  }
+
+  .sheet {
+    padding: clamp(1.1rem, 3.2vw, 3rem) clamp(1rem, 3.2vw, 3rem) clamp(1.5rem, 3vw, 2.5rem);
+    background: #fbf9f3;
+    border: 1px solid var(--rule);
+    box-shadow:
+      0 1px 0 rgba(37, 40, 33, 0.05),
+      0 26px 48px -34px rgba(37, 40, 33, 0.45);
+  }
+
+  /* Nameplate ---------------------------------------------------------- */
+  .masthead {
+    text-align: center;
+  }
+
+  .ears,
+  .folio {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: baseline;
+    gap: 0.25rem 1.5rem;
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .ears span:first-child,
+  .folio span:first-child {
+    text-align: left;
+  }
+
+  .ears span:last-child,
+  .folio span:last-child {
+    text-align: right;
+  }
+
+  .nameplate {
+    margin: 0.35rem 0 0.5rem;
+    font-family: var(--display);
+    font-size: clamp(3rem, 1.6rem + 7vw, 7rem);
+    font-weight: 600;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+  }
+
+  .folio {
+    padding-block: 0.6rem;
+    border-top: 3px double var(--ink);
+    border-bottom: 1px solid var(--ink);
+  }
+
+  .strap {
+    max-width: 46rem;
+    margin: 1.25rem auto 0;
+    font-family: var(--display);
+    font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+    font-style: italic;
+    line-height: 1.3;
+    color: #3b3e36;
+  }
+
+  /* Shared story furniture ---------------------------------------------- */
+  .slug {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    margin: 0 0 1.1rem;
+    padding-left: 0.8rem;
+    border-left: 5px solid var(--terracotta);
+    font-family: var(--sans);
+    line-height: 1.25;
+  }
+
+  .slug--small {
+    margin-bottom: 0.7rem;
+    padding-left: 0.65rem;
+    border-left-width: 4px;
+  }
+
+  .kicker {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--olive);
+  }
+
+  .slug--small .kicker {
+    font-size: 0.6875rem;
+  }
+
+  .subject {
+    font-size: 0.875rem;
+  }
+
+  .slug--small .subject {
+    font-size: 0.8125rem;
+  }
+
+  h2 a,
+  h3 a {
+    color: var(--ink);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  h2 a:hover,
+  h3 a:hover {
+    color: var(--olive);
+  }
+
+  /* Lead story ----------------------------------------------------------- */
+  .lead {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gap);
+    row-gap: 2rem;
+    align-items: start;
+    margin-top: clamp(1.75rem, 3.5vw, 2.75rem);
+  }
+
+  .lead-text {
+    grid-column: 1 / span 5;
+  }
+
+  .lead-clip {
+    grid-column: 6 / span 7;
+    display: block;
+    padding: 0.5rem;
+    background: #fff;
+    box-shadow:
+      0 0 0 1px var(--rule),
+      0 14px 30px -18px rgba(37, 40, 33, 0.55);
+    transform: rotate(0.5deg);
+    transition: transform 0.3s ease;
+  }
+
+  .lead-clip:hover,
+  .lead-clip:focus-visible {
+    transform: rotate(0deg);
+  }
+
+  .lead-clip img {
+    display: block;
+    width: 100%;
+  }
+
+  .lead-headline {
+    font-family: var(--serif);
+    font-size: clamp(2.25rem, 1.5rem + 3vw, 3.75rem);
+    font-weight: 700;
+    line-height: 1.03;
+    letter-spacing: -0.022em;
+  }
+
+  .deck {
+    margin: 1.1rem 0 0;
+    font-family: var(--display);
+    font-size: clamp(1.3rem, 1.15rem + 0.7vw, 1.625rem);
+    font-style: italic;
+    line-height: 1.25;
+    color: #3b3e36;
+  }
+
+  .byline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.9rem;
+    align-items: baseline;
+    margin: 1.4rem 0 0;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--ink);
+    font-size: 0.9375rem;
+  }
+
+  .byline span {
+    font-family: var(--sans);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    color: var(--stone);
+  }
+
+  .opening {
+    margin: 1rem 0 0;
+    font-size: 1.03rem;
+    line-height: 1.58;
+    text-align: justify;
+    hyphens: auto;
+  }
+
+  .opening::first-line {
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.04em;
+  }
+
+  .turn,
+  .item-foot a {
+    font-family: var(--sans);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+
+  .turn {
+    margin: 1rem 0 0;
+  }
+
+  .turn a,
+  .item-foot a {
+    color: var(--terracotta-deep, #8a563c);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+  }
+
+  .turn a:hover,
+  .item-foot a:hover {
+    border-bottom-color: currentColor;
+  }
+
+  /* Section rule -------------------------------------------------------------- */
+  .rule-title {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: clamp(2.5rem, 5vw, 3.75rem) 0 0;
+    padding-top: 0.55rem;
+    border-top: 3px double var(--ink);
+    font-family: var(--sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  /* Ruled columns ---------------------------------------------------------------- */
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 1.5rem;
+    border-bottom: 1px solid var(--rule-deep);
+  }
+
+  .item {
+    display: flex;
+    flex-direction: column;
+    padding: 0 1.5rem 1.75rem;
+    border-left: 1px solid var(--rule-deep);
+  }
+
+  .item:nth-child(3n + 1) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .item:nth-child(3n) {
+    padding-right: 0;
+  }
+
+  .item:nth-child(n + 4) {
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--rule-deep);
+  }
+
+  .item-clip {
+    display: block;
+    margin-bottom: 1.1rem;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--parchment);
+    box-shadow: 0 0 0 1px var(--rule);
+  }
+
+  .item-clip img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 0;
+    filter: saturate(0.85);
+    transition:
+      transform 0.5s ease,
+      filter 0.3s ease;
+  }
+
+  .item:hover .item-clip img {
+    transform: scale(1.03);
+    filter: saturate(1);
+  }
+
+  .item-headline {
+    font-family: var(--serif);
+    font-size: clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+  }
+
+  .item--magazine .item-headline {
+    font-family: var(--display);
+    font-size: clamp(1.75rem, 1.5rem + 1vw, 2.25rem);
+    font-weight: 500;
+    line-height: 1.04;
+    letter-spacing: -0.005em;
+  }
+
+  .item-deck {
+    margin: 0.7rem 0 0;
+    font-family: var(--display);
+    font-size: 1.1875rem;
+    font-style: italic;
+    line-height: 1.28;
+    color: #3b3e36;
+  }
+
+  .item-opening {
+    margin: 0.8rem 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: #3b3e36;
+    hyphens: auto;
+  }
+
+  .item-source {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.8rem;
+    margin: 0 0 0.7rem;
+    font-family: var(--sans);
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .item-source span {
+    color: var(--stone);
+  }
+
+  .item-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.3rem 1rem;
+    margin: auto 0 0;
+    padding-top: 1.1rem;
+    font-family: var(--sans);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    color: var(--stone);
+  }
+
+  .imprint {
+    margin: 1.5rem 0 0;
+    text-align: center;
+  }
+
+  @media (max-width: 62rem) {
+    .lead-text,
+    .lead-clip {
+      grid-column: 1 / -1;
+    }
+
+    .lead-clip {
+      order: -1;
+    }
+
+    .columns {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .item,
+    .item:nth-child(3n),
+    .item:nth-child(3n + 1) {
+      padding: 1.75rem 1.25rem;
+      border-left: 1px solid var(--rule-deep);
+      border-top: 1px solid var(--rule-deep);
+    }
+
+    .item:nth-child(2n + 1) {
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .item:nth-child(2n) {
+      padding-right: 0;
+    }
+
+    .item:nth-child(-n + 2) {
+      padding-top: 0;
+      border-top: 0;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .ears,
+    .folio {
+      grid-template-columns: 1fr;
+      text-align: center;
+    }
+
+    .ears span,
+    .folio span {
+      text-align: center !important;
+    }
+
+    .columns {
+      grid-template-columns: 1fr;
+    }
+
+    .item,
+    .item:nth-child(n) {
+      padding: 1.5rem 0;
+      border-left: 0;
+      border-top: 1px solid var(--rule-deep);
+    }
+
+    .item:first-child {
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    .opening {
+      text-align: left;
+    }
+  }
+</style>

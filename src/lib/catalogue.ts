@@ -40,6 +40,30 @@ export async function getStoryEntry(story: Story) {
   return getEntry(collection, story.entryId);
 }
 
+/**
+ * The opening of a story as plain text, for front-page style teasers.
+ * Only for pieces whose full text may be read here; otherwise nothing.
+ */
+export async function getOpening(story: Story, maxLength = 420): Promise<string | undefined> {
+  const entry = await getStoryEntry(story);
+  const body: string = entry?.body ?? '';
+  const paragraphs = body
+    .split(/\n\s*\n/)
+    .map((block) => block.trim())
+    .filter((block) => block && !/^(#|>|!\[|[-*] |\d+\. )/.test(block))
+    .map((block) => block.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[*_`]/g, '').replace(/\s+/g, ' '));
+  let text = '';
+  for (const paragraph of paragraphs) {
+    if (text && text.length + paragraph.length > maxLength) break;
+    text = text ? `${text} ${paragraph}` : paragraph;
+    if (text.length >= maxLength * 0.6) break;
+  }
+  if (!text) return undefined;
+  if (text.length <= maxLength) return text;
+  const cut = text.slice(0, maxLength);
+  return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:\u2013\-]$/, '')}\u2026`;
+}
+
 export async function getEpisodes() {
   const episodes = await getCollection('podcasts', ({ data }) => data.published === true || showDrafts);
   return episodes.sort((a, b) => (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0));

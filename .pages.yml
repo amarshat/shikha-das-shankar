@@ -306,6 +306,14 @@ content:
             label: Pull quote
             description: Optional. One short quotation from the piece, word for word.
             type: text
+          - name: sidebarTitle
+            label: Boxed summary, title
+            description: 'Some stories ran with a small box of points beside the text. For example: The plight'
+            type: string
+          - name: sidebarPoints
+            label: Boxed summary, points
+            type: text
+            list: true
           - name: layout
             label: Page layout
             description: How the restored edition is arranged when the full text is shown.
@@ -338,6 +346,10 @@ content:
               media: uploads
           - name: scanAlt
             label: Scan description
+            type: string
+          - name: scanCredit
+            label: Photographer credit printed on the clipping
+            description: 'For example: Sanjeev Verma/HT'
             type: string
           - name: scanCleared
             label: I may show the scan
@@ -561,6 +573,8 @@ content:
           - { name: label, label: 'Writing: small label', type: string, required: true }
           - { name: heading, label: 'Writing: heading', type: string, required: true }
           - { name: intro, label: 'Writing: introduction', type: text, required: true }
+          - { name: archiveName, label: 'Print archive: name at the top of the page', type: string }
+          - { name: archiveStrap, label: 'Print archive: line under the name', type: text }
           - { name: podcastsLabel, label: 'Podcasts: small label', type: string, required: true }
           - { name: podcastsHeading, label: 'Podcasts: heading', type: text, required: true }
           - { name: podcastsIntro, label: 'Podcasts: introduction', type: text, required: true }

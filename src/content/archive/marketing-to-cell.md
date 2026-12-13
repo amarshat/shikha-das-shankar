@@ -13,7 +13,8 @@ layout: magazine-feature
 pullQuote: Mobile marketing is here to stay.
 description: As the internet reached Indian phones, marketers followed. A special report on mobile marketing's promise, its reach into rural India, and the questions of privacy and relevance it had yet to answer.
 fullTextCleared: false
-scanCleared: false
+scan: /uploads/clippings/marketing-to-cell.jpg
+scanCleared: true
 photosCleared: false
 featured: false
 published: true

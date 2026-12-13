@@ -12,7 +12,8 @@ topics:
 layout: magazine-feature
 description: Twenty-one Indian CIOs on what they planned to spend on, explore and worry about in 2008. Security led the list, virtualization was the most explored, and compliance was the first business priority.
 fullTextCleared: false
-scanCleared: false
+scan: /uploads/clippings/invest-explore-and-some-more.jpg
+scanCleared: true
 photosCleared: false
 featured: false
 published: true

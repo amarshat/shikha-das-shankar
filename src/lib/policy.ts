@@ -46,6 +46,11 @@ export interface Story {
   /** Present only when the scan is cleared for public display. */
   scan?: string;
   scanAlt?: string;
+  /** Who took the photographs visible in the clipping, as the paper credited them. */
+  scanCredit?: string;
+  /** The boxed summary some newspaper stories carried beside the text. */
+  sidebarTitle?: string;
+  sidebarPoints: string[];
   /** Whether the full text may be read on this site. */
   canRead: boolean;
   featured: boolean;
@@ -125,6 +130,9 @@ export function toStory(entry: RawEntry): Story {
     coverCredit: cover ? d.coverCredit || undefined : undefined,
     scan: scan ? d.scan : undefined,
     scanAlt: scan ? d.scanAlt || undefined : undefined,
+    scanCredit: scan ? d.scanCredit || undefined : undefined,
+    sidebarTitle: d.sidebarTitle || undefined,
+    sidebarPoints: Array.isArray(d.sidebarPoints) ? d.sidebarPoints.filter(Boolean) : [],
     canRead: canReadHere(entry),
     featured: d.featured === true,
     featuredOrder: typeof d.featuredOrder === 'number' ? d.featuredOrder : undefined,

@@ -12,7 +12,8 @@ topics:
 layout: interview
 description: Delhi's IT secretary on computerizing government departments, a grievance call center, online right-to-information requests and some 500 planned citizen kiosks, and on why getting agencies to work together is the hardest part.
 fullTextCleared: false
-scanCleared: false
+scan: /uploads/clippings/integrating-the-services-is-a-big-challenge.jpg
+scanCleared: true
 photosCleared: false
 featured: false
 published: true

@@ -17,7 +17,7 @@ On the left you will see two groups: **Writing** and **Pages**, and below them *
 
 **Published elsewhere** is for articles that live on another website, such as NRI Pulse. Your site shows the headline, your summary and a button to read it where it was published.
 
-**Print archive** is for newspaper and magazine clippings from your early years. Your site shows the headline, standfirst, byline and your summary, laid out like a clipping.
+**Print archive** is for newspaper and magazine clippings from your early years. Each one shows the clipping itself and the article set again as a newspaper page, and together they make up the front page called The Print Years.
 
 **Podcast episodes** is for episodes you host. A YouTube link plays right on the page.
 

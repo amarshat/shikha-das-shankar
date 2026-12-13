@@ -183,6 +183,15 @@ describe('the catalogue', () => {
     expect(toStory(entry({ collection: 'journal', data: { medium: 'magazine' } })).medium).toBe('journal');
   });
 
+  it('carries the boxed summary, and the photo credit only with a cleared scan', () => {
+    const data = { sidebarTitle: 'The plight', sidebarPoints: ['One', '', 'Two'], scan: '/uploads/clip.jpg', scanCredit: 'A Photographer/HT' };
+    const held = toStory(entry({ data }));
+    expect(held.sidebarPoints).toEqual(['One', 'Two']);
+    expect(held.scanCredit).toBeUndefined();
+    expect(toStory(entry({ data: { ...data, scanCleared: true } })).scanCredit).toBe('A Photographer/HT');
+    expect(toStory(entry()).sidebarPoints).toEqual([]);
+  });
+
   it('preserves the original byline', () => {
     expect(toStory(entry({ data: { originalByline: 'Shikha Das' } })).originalByline).toBe('Shikha Das');
   });

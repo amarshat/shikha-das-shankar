@@ -15,7 +15,8 @@ description: In 2009, Indian brands were learning that a social network was not 
 featured: true
 featuredOrder: 3
 fullTextCleared: false
-scanCleared: false
+scan: /uploads/clippings/the-third-front.jpg
+scanCleared: true
 photosCleared: false
 published: true
 ---

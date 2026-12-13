@@ -22,13 +22,21 @@ All of it can be changed in Pages CMS under **Pages**.
 - **The chai essay.** "What's chai got to do with it?" from her blog Chai Children Me (2020) is published in the Journal in full, as an example of a piece that lives on the site. It is her own writing, reproduced exactly, including a few phrases that may be typos ("ruffles by feathers", "it's culture", "my being a little"). She may want to correct them, or take the piece down.
 - **Email address.** Shown in lower case.
 - **Designation.** "Writer · Journalist · Podcast Host".
-- **Photographs.** Six of her portraits are used. No photograph from any article is used, because those belong to the publications or photographers.
+- **Photographs.** Six of her portraits are used. Photographs from her articles appear only inside the clippings and magazine pages, with the photographer's credit where the paper printed one.
 
-## Print archive: what is shown and what is not
+## Print archive: what is shown
 
-For the 23 newspaper and magazine pieces, the site shows the headline, standfirst, byline, one pull quote and my summary. It does not show the article text, the scans or the photographs. Republishing those needs the publisher's permission, or Shikha's confirmation that she holds the rights.
+The print archive now has its own page, laid out like the front page of a newspaper, at `/archive/`.
 
-Two Hindustan Times pieces ("The past captured in black & white" and "Encroachments spill on to the approach road") have been transcribed in full and laid out as restored newspaper pages. They exist only on Amar's computer, so she can see how a restored piece would look. They are not on the website or in the public files.
+**Hindustan Times.** All ten pieces are published in full. Each page shows the clipping itself, cropped to her article, and the full text set again from the clipping, word for word. Amar asked for this. The newspaper and its photographers hold rights in the pages and the photographs, so this is Shikha's call to confirm: each piece has three switches in Pages CMS (full text, scan, photograph) and any of them can be turned off at any time.
+
+**Magazines.** The Dataquest and Good Governance pieces show the opening page of the article as an image, with the headline and my summary. Their full text is not on the site. The three Sustainuance pieces and the YouTube interview have no image yet.
+
+**Kept exactly as printed.** The transcriptions keep the paper's own slips, because a restored article should match the clipping beside it. For example "Mother Diary" (once) in the phone booth piece, "chorographer" and "doctors advice" in the wedding dance profile, "illustrattions" in the illustrator profile, and "well-heeled as well commoners" in the tonga piece. If she would rather these were quietly corrected, they can be.
+
+**One number to confirm.** In "A dance for all occasions", the line "Despite two major surgeries by the age of 34" sits in a blurred fold of the photograph. It reads as 34, but 24 cannot be ruled out from this copy.
+
+**Cut off in the photographs.** The photo caption of "Phone booth in a parking lot" runs off the edge of the frame and is not transcribed. The top of the photograph in "Translating words into pictures" is cut off.
 
 ## Things in the source material to confirm
 
@@ -45,5 +53,5 @@ Two Hindustan Times pieces ("The past captured in black & white" and "Encroachme
 ## Before launch
 
 - Shikha approves the copy above.
-- She decides which print pieces, if any, she may republish in full.
+- She confirms she is comfortable with the newspaper pieces being shown in full, or switches off the ones she is not.
 - A web address is chosen (the site currently lives at a github.io address and asks search engines not to list it).

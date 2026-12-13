@@ -1,4 +1,5 @@
 import { withBase } from './rehype-editorial.mjs';
+import { thumbPath } from './make-thumbs.mjs';
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -7,6 +8,14 @@ export function href(path = '/'): string {
   if (/^(https?:|mailto:|tel:|#)/i.test(path)) return path;
   const clean = path.startsWith('/') ? path : `/${path}`;
   return withBase(BASE, clean);
+}
+
+/**
+ * The small copy of an uploaded picture, for cards and lists. Small copies are
+ * made when the site is built, so the dev server falls back to the original.
+ */
+export function thumb(upload: string): string {
+  return href(import.meta.env.DEV ? upload : thumbPath(upload));
 }
 
 /** Absolute URL for canonical links, social previews and structured data. */

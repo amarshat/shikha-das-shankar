@@ -13,7 +13,8 @@ topics:
 layout: magazine-feature
 description: For Dataquest's 25th anniversary issue, twenty-five young people in and outside the technology industry describe how IT shapes their work and what they expect of it. Written with H Chethana Gadiyar.
 fullTextCleared: false
-scanCleared: false
+scan: /uploads/clippings/25-young-minds.jpg
+scanCleared: true
 photosCleared: false
 featured: false
 published: true

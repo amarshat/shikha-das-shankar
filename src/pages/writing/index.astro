@@ -4,7 +4,7 @@ import Closing from '../../components/Closing.astro';
 import StoryLine from '../../components/StoryLine.astro';
 import { getPage, getStories } from '../../lib/catalogue';
 import { MEDIUM_LABELS, type Medium } from '../../lib/taxonomy';
-import { emphasis } from '../../lib/site';
+import { emphasis, href } from '../../lib/site';
 
 const site = (await getPage('site')).data;
 const page = (await getPage('writing')).data;
@@ -103,7 +103,9 @@ const print = live.filter((story) => isPrint(story.medium));
         print.length > 0 && (
           <section class="group" data-group aria-labelledby="group-print">
             <h2 id="group-print" class="group-title">From the print years</h2>
-            <p class="group-note muted">{home.archiveIntro}</p>
+            <p class="group-note muted">
+              {home.archiveIntro} <a href={href('/archive/')}>See them laid out as a front page.</a>
+            </p>
             {print.map((story) => <StoryLine story={story} topicTitles={topicTitles} />)}
           </section>
         )

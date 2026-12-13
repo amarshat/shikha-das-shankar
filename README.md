@@ -25,7 +25,7 @@ Everything Shikha can edit is a Markdown file under `src/content/`. Photographs 
 | --- | --- | --- |
 | `journal/` | Essays that live on this site | Full text, read here |
 | `published/` | Articles on other websites | Headline, summary and a link out |
-| `archive/` | Newspaper and magazine clippings | A typographic clipping, with full text only when cleared |
+| `archive/` | Newspaper and magazine clippings | The clipping and a restored page at `/writing/<name>/`, all together as a newspaper front page at `/archive/` |
 | `podcasts/` | Podcast episodes | Episode card, YouTube plays on click |
 | `pages/` | Copy for each page, name, email, subjects | The words on the pages themselves |
 
@@ -38,6 +38,7 @@ The rules are in one small module, `src/lib/policy.ts`, and are covered by `test
 - A piece is public only when `published: true`. Anything else is a draft and is left out of every page, list, feed, sitemap and search index. New journal pieces start as drafts.
 - Journal text is always shown. Text from anywhere else is shown only when `fullTextCleared: true`.
 - A clipping's scan needs `scanCleared: true`, and its photograph needs `photosCleared: true`. Each right is separate: clearing the text does not release the scan.
+- The ten Hindustan Times pieces are switched on for text and scan, and nine magazine pieces show their opening page, at the owner's request. Rights in those pages sit with the publications and photographers, so each switch can be turned off again per piece.
 - Missing flags count as "no".
 - Unknown dates stay unknown. Nothing fills them in.
 
@@ -62,9 +63,13 @@ Edits to an already published piece go live on save. To rework one privately, un
 - **The review copy.** Unlisted, not locked. It is not linked from anywhere, is marked noindex, sends no referrer when a link is followed, and sits behind a random key of 32 characters. Anyone given the address can read it. To cut off access, change the `REVIEW_KEY` secret and re-run the workflow.
 - **The repository.** This is the limit. The repository is public, because GitHub's free plan only serves Pages from public repositories. A saved draft, its photographs, every old version, and the downloadable build that contains the review copy can all be read on GitHub by someone who goes looking. To close that gap, upgrade the account to GitHub Pro and make the repository private. Nothing in the code needs to change. Until then, anything confidential should stay out of the CMS.
 
-## Private preview of the print reconstructions
+## Adding a clipping
 
-Full transcriptions of print articles whose republication is not yet confirmed belong in `private/archive/`, which Git ignores. To see them laid out as restored newspaper pages on your own machine:
+Put the cropped image in `public/uploads/clippings/`, name it in the entry's `scan` field and switch `scanCleared` on. Type the article as the entry's body and switch `fullTextCleared` on. A boxed summary that ran beside the story goes in `sidebarTitle` and `sidebarPoints`. Lists and cards use a small copy of each image, made automatically at build time. All of this can also be done from the Print archive form in Pages CMS.
+
+## Private preview of print pieces
+
+A transcription that should not be public yet belongs in `private/archive/`, which Git ignores. To see such pieces laid out as restored pages on your own machine:
 
 ```sh
 npm run dev:private
@@ -102,8 +107,8 @@ These need your own sign-in, so they have not been done.
 
 | Check | Result |
 | --- | --- |
-| Site builds, 53 pages | Passed locally |
-| Content rules, Markdown safety, review address, CMS choices match the site (53 tests) | Passed locally |
+| Site builds, 54 pages | Passed locally and in GitHub Actions |
+| Content rules, Markdown safety, review address, CMS choices match the site (56 tests) | Passed locally |
 | A draft with a photograph: absent from the public build, present in the review copy | Passed locally with a temporary fixture |
 | Drafts, uncleared text and private links absent from the built files | Passed locally |
 | Internal links and images resolve under the project base path | Passed locally |

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isValidKey, reviewPath } from '../scripts/build-review.mjs';
 import { referencedUploads } from '../src/lib/prune-uploads.mjs';
+import { thumbPath } from '../src/lib/make-thumbs.mjs';
 
 describe('the review address', () => {
   it('accepts a long URL-safe key', () => {
@@ -43,5 +44,17 @@ describe('uploads kept in the public site', () => {
 
   it('matches an escaped address to the file on disk', () => {
     expect(referencedUploads(['<img src="/uploads/my%20photo.jpg">']).has('my photo.jpg')).toBe(true);
+  });
+});
+
+describe('small copies of uploads', () => {
+  it('lives beside the uploads, always as a JPEG', () => {
+    expect(thumbPath('/uploads/clippings/a-story.jpg')).toBe('/uploads/_thumbs/clippings/a-story.jpg');
+    expect(thumbPath('/uploads/photo.PNG')).toBe('/uploads/_thumbs/photo.jpg');
+  });
+
+  it('leaves anything that is not an uploaded picture alone', () => {
+    expect(thumbPath('https://example.com/a.jpg')).toBe('https://example.com/a.jpg');
+    expect(thumbPath('/uploads/notes.pdf')).toBe('/uploads/notes.pdf');
   });
 });

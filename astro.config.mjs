@@ -4,6 +4,7 @@ import { unified } from '@astrojs/markdown-remark';
 import rehypeEditorial from './src/lib/rehype-editorial.mjs';
 import shrinkUploads from './src/lib/shrink-uploads.mjs';
 import pruneUploads from './src/lib/prune-uploads.mjs';
+import makeThumbs from './src/lib/make-thumbs.mjs';
 
 // Where the site lives. Defaults suit GitHub Pages project hosting.
 // For a custom domain set SITE_URL=https://example.com and BASE_PATH=/
@@ -20,6 +21,8 @@ export default defineConfig({
   compressHTML: true,
   integrations: [
     sitemap({ filter: (page) => !page.includes('/404') }),
+    // Order matters: make small copies, drop what no page uses, then compress what is left.
+    makeThumbs(),
     // Builds that show drafts keep every upload. The public build keeps only what it uses.
     pruneUploads({ enabled: !showsDrafts }),
     shrinkUploads(),

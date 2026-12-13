@@ -13,7 +13,8 @@ layout: magazine-feature
 pullQuote: And we are just beginning to scratch the surface.
 description: With more than 5,000 Indian government websites online, there was little about governance that could not be looked up. A review of five official portals that were getting it right.
 fullTextCleared: false
-scanCleared: false
+scan: /uploads/clippings/speeding-on-the-information-highway.jpg
+scanCleared: true
 photosCleared: false
 featured: false
 published: true

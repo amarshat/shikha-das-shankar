@@ -38,7 +38,7 @@ The rules are in one small module, `src/lib/policy.ts`, and are covered by `test
 - A piece is public only when `published: true`. Anything else is a draft and is left out of every page, list, feed, sitemap and search index. New journal pieces start as drafts.
 - Journal text is always shown. Text from anywhere else is shown only when `fullTextCleared: true`.
 - A clipping's scan needs `scanCleared: true`, and its photograph needs `photosCleared: true`. Each right is separate: clearing the text does not release the scan.
-- The ten Hindustan Times pieces are switched on for text and scan, and the thirteen magazine pieces show a page of the article, at the owner's request. Rights in those pages sit with the publications and photographers, so each switch can be turned off again per piece.
+- The newspaper and magazine pieces are switched on for full text and for the image of the clipping or page, at the owner's request. Rights in those pages sit with the publications and photographers, so each switch can be turned off again per piece.
 - Missing flags count as "no".
 - Unknown dates stay unknown. Nothing fills them in.
 
@@ -65,7 +65,7 @@ Edits to an already published piece go live on save. To rework one privately, un
 
 ## Adding a clipping
 
-Put the cropped image in `public/uploads/clippings/`, name it in the entry's `scan` field and switch `scanCleared` on. Type the article as the entry's body and switch `fullTextCleared` on. A boxed summary that ran beside the story goes in `sidebarTitle` and `sidebarPoints`. Lists and cards use a small copy of each image, made automatically at build time. All of this can also be done from the Print archive form in Pages CMS.
+Put the cropped image in `public/uploads/clippings/`, name it in the entry's `scan` field and switch `scanCleared` on. Type the article as the entry's body and switch `fullTextCleared` on. A boxed summary that ran beside the story goes in `sidebarTitle` and `sidebarPoints`. Lists and cards use a small copy of each image, made automatically at build time. Boxes that ran beside a longer story go at the end of the body, below a horizontal rule, each under a third-level heading. A piece of more than about 800 words is set in one reading column. Web addresses in a print piece are never turned into links. All of this can also be done from the Print archive form in Pages CMS.
 
 ## Private preview of print pieces
 
@@ -108,7 +108,7 @@ These need your own sign-in, so they have not been done.
 | Check | Result |
 | --- | --- |
 | Site builds, 54 pages | Passed locally and in GitHub Actions |
-| Content rules, Markdown safety, review address, CMS choices match the site (56 tests) | Passed locally |
+| Content rules, Markdown safety, review address, CMS choices match the site (57 tests) | Passed locally |
 | A draft with a photograph: absent from the public build, present in the review copy | Passed locally with a temporary fixture |
 | Drafts, uncleared text and private links absent from the built files | Passed locally |
 | Internal links and images resolve under the project base path | Passed locally |

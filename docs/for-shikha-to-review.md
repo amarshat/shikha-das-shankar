@@ -30,11 +30,27 @@ The print archive now has its own page, laid out like the front page of a newspa
 
 **Hindustan Times.** All ten pieces are published in full. Each page shows the clipping itself, cropped to her article, and the full text set again from the clipping, word for word. Amar asked for this. The newspaper and its photographers hold rights in the pages and the photographs, so this is Shikha's call to confirm: each piece has three switches in Pages CMS (full text, scan, photograph) and any of them can be turned off at any time.
 
-**Magazines.** All thirteen magazine pieces show a page of the article as an image (the opening page for Dataquest and Good Governance, the whole spread for Sustainuance), with the headline and my summary. Their full text is not on the site.
+**Magazines.** The magazine pieces are published in full as well, each beside an image of the page as printed. The Dataquest and Good Governance text comes straight from the text inside the original PDFs, so it is exact. The three Sustainuance pieces were read from phone photographs of the spreads, which are small, so they deserve a read-through. Boxes and charts that ran with a story follow it below a double rule. Amar asked for this too, and the same switches apply.
 
-**Kept exactly as printed.** The transcriptions keep the paper's own slips, because a restored article should match the clipping beside it. For example "Mother Diary" (once) in the phone booth piece, "chorographer" and "doctors advice" in the wedding dance profile, "illustrattions" in the illustrator profile, and "well-heeled as well commoners" in the tonga piece. If she would rather these were quietly corrected, they can be.
+**Kept exactly as printed.** The transcriptions keep each publication's own slips, because a restored article should match the page beside it. For example "Mother Diary" (once) in the phone booth piece, "chorographer" and "doctors advice" in the wedding dance profile, "illustrattions" in the illustrator profile, "well-heeled as well commoners" in the tonga piece, "waving security deposit" and "most populace highway" in Unlocking the Gridlock, "Amtrek" in A Train to the Future, "rack in the dimes" in The Third Front, "security treats" and "beaf up" in the CIO survey, "FMGC" in Marketing to Cell, and "tones of cauliflower" in the Good Governance review. If she would rather these were quietly corrected, they can be.
 
-**One number to confirm.** In "A dance for all occasions", the line "Despite two major surgeries by the age of 34" sits in a blurred fold of the photograph. It reads as 34, but 24 cannot be ruled out from this copy.
+**Small changes I did make.**
+
+- The magazines' long dashes are set as shorter dashes with a space on each side, which is the style of the rest of the site.
+- A production note printed by mistake in the Good Governance review ("Caption for screenshot:") is left out.
+- Web addresses printed in the articles are shown as plain words, not links. Some of those addresses may belong to someone else by now.
+- Captions, photo credits and the writers' old email addresses are not carried over. The page images show them.
+
+**Readings to confirm.**
+
+- "A dance for all occasions": "Despite two major surgeries by the age of 34" sits in a blurred fold of the photograph. It reads as 34, but 24 cannot be ruled out from this copy.
+- "Give your old clothes a new look": the year the first tailor's shop opened is blurred. It is shown as "1935 [the year is blurred in the clipping]". It could also be 1985, and the same sentence calls the shops "three decades old".
+- "Online voices of change": glare covers three small words in the second paragraph. They are given as "two websites that have set out" and "reading through the pages of the website shows that their intent is clear".
+- "Water's tech stewards": "The site where the tanker is parked" is squeezed into the fold of the magazine. "side" cannot be ruled out.
+
+**Shared credits.** "25 Young Minds" is credited in print to Shikha Das and H Chethana Gadiyar together, and nothing on the page says who wrote which profile. All 25 profiles are shown under both names. "Invest, Explore, and Some More" is credited to Shikha Das "with inputs from Stuti Das", and the page says so.
+
+**Pages missing from the PDFs.** Several Dataquest PDFs skip page numbers (The Third Front has no page 19, Marketing to Cell no 29, Tech Wears Prada no 81, the Rajendra Kumar interview no 115, the CIO survey no 51, 52, 54 or 55, 25 Young Minds no 73 or 75). In almost every case the text runs on mid-sentence across the gap, so those were advertisements. Two joins fall at a section break and cannot be proved that way: Tech Wears Prada between pages 80 and 82, and the CIO survey between pages 53 and 56. If she has the magazines, those two are worth a glance.
 
 **Cut off in the photographs.** The photo caption of "Phone booth in a parking lot" runs off the edge of the frame and is not transcribed. The top of the photograph in "Translating words into pictures" is cut off.
 

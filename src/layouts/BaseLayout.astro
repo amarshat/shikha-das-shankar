@@ -22,7 +22,14 @@ const pageTitle = title ? `${plain(title)} · ${site.name}` : `${site.name} · $
 const canonical = absolute(Astro.url.pathname);
 const shareImage = image ? absolute(image) : undefined;
 // The review build stays out of search engines until launch (see README).
-const indexable = process.env.ALLOW_INDEXING === '1' && !noindex && !previewMode.includePrivate;
+const indexable = process.env.ALLOW_INDEXING === '1' && !noindex && !previewMode.includePrivate && !previewMode.showDrafts;
+const banner = previewMode.isReview
+  ? 'Review copy. Drafts are shown here so they can be read before publishing. This address is private, please do not share it.'
+  : previewMode.includePrivate
+    ? 'Private preview on this computer. Drafts and uncleared print material are shown here and are not part of the public site.'
+    : previewMode.showDrafts
+      ? 'Private preview on this computer. Drafts are shown here and are not part of the public site.'
+      : undefined;
 const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 ---
 
@@ -35,6 +42,8 @@ const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {!indexable && <meta name="robots" content="noindex, nofollow" />}
+    {/* The review address is a secret. Never pass it on to sites the reader clicks through to. */}
+    {previewMode.isReview && <meta name="referrer" content="no-referrer" />}
     <meta name="theme-color" content="#F7F4ED" />
     <link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title={`${site.name}: Journal`} href={href('/journal.xml')} />
@@ -58,14 +67,7 @@ const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    {
-      (previewMode.includePrivate || previewMode.showDrafts) && (
-        <p class="preview-banner" role="status">
-          Private preview on this computer. Drafts{previewMode.includePrivate ? ' and uncleared print material' : ''} are
-          shown here and are not part of the public site.
-        </p>
-      )
-    }
+    {banner && <p class="preview-banner" role="status">{banner}</p>}
     <SiteHeader name={site.name} />
     <main id="main">
       <slot />

@@ -16,7 +16,8 @@
     "test": "vitest run",
     "verify": "npm run check:content && npm run test && npm run build && npm run check:dist",
     "dev:private": "PRIVATE_PREVIEW=1 astro dev",
-    "build:private": "PRIVATE_PREVIEW=1 SHOW_DRAFTS=1 astro build --outDir dist-private"
+    "build:private": "PRIVATE_PREVIEW=1 SHOW_DRAFTS=1 astro build --outDir dist-private",
+    "build:review": "node scripts/build-review.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.4.0",

@@ -11,3 +11,4 @@ dist/
 private/*
 !private/README.md
 dist-private/
+dist-review/

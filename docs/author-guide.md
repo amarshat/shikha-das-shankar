@@ -34,15 +34,21 @@ On the left you will see two groups: **Writing** and **Pages**, and below them *
 
 The website rebuilds itself. Your article appears in two or three minutes.
 
-## Writing a journal piece
+## Writing a journal piece: draft, review, publish
 
-1. Open **Writing**, then **Journal**, then **Add an entry**.
-2. Give it a title, a short summary and a date.
-3. Write in the large box at the bottom. The toolbar gives you headings, quotations, lists, links and photographs.
-4. Leave **Published on the website** switched off and press **Save**. This is your draft. You can come back to it as often as you like.
-5. When it is ready, switch **Published on the website** on and press **Save**.
+**1. Draft.** Open **Writing**, then **Journal**, then **Add an entry**. Give it a title, a short summary and a date, and write in the large box at the bottom. The toolbar gives you headings, quotations, lists, links and photographs. Leave **Published on the website** switched off and press **Save**.
 
-To change a published piece, open it, edit and save. The change goes live in a few minutes and the web address stays the same.
+A draft is not on your website. It is not in any list, search or feed, and its photographs are not on the site either.
+
+**2. Edit.** Come back as often as you like. Open the piece, change it, press **Save**.
+
+**3. Review.** A few minutes after each save, your draft appears on your review copy of the site, at the private address Amar has sent you. The review copy is your whole website with your drafts added. On its Writing page, drafts are listed first under "Drafts, not yet published". Open one and read it exactly as readers will see it, on your phone as well as your computer.
+
+The review address is long on purpose, so nobody can guess it. Please keep it to yourself, and share it only with someone you want to read a draft.
+
+**4. Publish.** When you are happy, open the piece, switch **Published on the website** on and press **Save**. It is live in two or three minutes.
+
+To change a published piece, open it, edit and save. The change goes live in a few minutes and the web address stays the same. If you would rather try a large rewrite privately first, switch the piece to unpublished, save, read it on the review copy, then publish again.
 
 To take a piece down, switch **Published on the website** off and save. It disappears from every page, list and search.
 
@@ -76,7 +82,8 @@ In headings, putting asterisks around a word or phrase sets it in italics. For e
 ## A few things to know
 
 - **Save means it is stored.** Every save is kept, and older versions can be recovered. If you make a mistake, tell Amar and he can put it back.
-- **Drafts are hidden, not secret.** A draft does not appear on your website, but it is stored in the website's files. Do not keep confidential notes, embargoed stories or private interview material here.
+- **Only you can publish.** Signing in works only from your own email inbox. There is no password to guess or lose.
+- **Drafts are hidden, not locked away.** A draft never appears on your website. It is stored in the website's files, though, and a determined person who knows where those files are kept could read it there. Write your drafts here freely, but keep confidential notes, embargoed stories and private interview material somewhere else until you are ready to publish.
 - **You cannot delete or rename a piece from here.** This is on purpose, so links that people have saved never break. Switch it to unpublished instead, and ask Amar if something should be removed for good.
 - **Two pieces cannot have the same title.** If you need to, add a word to one of them.
 - **Never guess a date.** For old clippings, leave the date empty or type just the month or year you are sure of.

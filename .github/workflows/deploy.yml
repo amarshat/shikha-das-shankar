@@ -53,6 +53,16 @@ jobs:
       - name: Check what will be published
         run: npm run check:dist
 
+      # A second copy of the site that includes drafts, under a secret address,
+      # so a piece can be read as it will appear before it is published.
+      # Skipped unless the repository secret REVIEW_KEY is set.
+      - name: Build the review copy
+        run: npm run build:review
+        env:
+          REVIEW_KEY: ${{ secrets.REVIEW_KEY }}
+          SITE_URL: ${{ steps.pages.outputs.origin }}
+          BASE_PATH: ${{ steps.pages.outputs.base_path || '/' }}
+
       - name: Upload the site
         uses: actions/upload-pages-artifact@v5
         with:

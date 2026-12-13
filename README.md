@@ -43,7 +43,24 @@ The rules are in one small module, `src/lib/policy.ts`, and are covered by `test
 
 After each build, `scripts/check-dist.mjs` reads the generated files and fails if a draft, uncleared text, an uncleared image, a private link or a broken internal link is found.
 
-Drafts are hidden from the website, but they are not private. This repository is public, so a saved draft, an uploaded photograph and every old version can be read here. Anything confidential should stay out of the repository until it is ready to publish.
+Photographs follow the same rule. After a public build, any file in `uploads/` that no published page uses is left out of the site, so a draft's photograph or an uncleared scan cannot be fetched by guessing its address.
+
+## Draft, edit, review, publish
+
+1. **Draft.** Shikha saves a piece in Pages CMS with "Published on the website" off. The file is committed, and the public site does not change.
+2. **Edit.** Each save is a commit. Nothing is public.
+3. **Review.** Every build also produces a review copy of the site with drafts included, at `/review/<key>/` below the site address. Drafts are listed first on its Writing page and render exactly as they will when published. The key is the repository secret `REVIEW_KEY`. Without the secret, no review copy is built.
+4. **Publish.** She switches the flag on and saves. The next build puts the piece on the public site.
+
+Edits to an already published piece go live on save. To rework one privately, unpublish it, review, and publish again.
+
+### What is protected, and what is not
+
+- **Who can publish.** Only email addresses invited in Pages CMS can sign in, by a one-time link sent to that inbox. Collaborators see the forms in `.pages.yml` and the uploads folder. They cannot edit templates, workflows or the configuration, and cannot rename or delete writing.
+- **What she writes cannot run code.** Raw HTML, scripts and unsafe links in article text are stripped at build time. Uploads are limited to JPG, PNG and WebP.
+- **Drafts on the public site.** None. No page, list entry, feed item, sitemap line or photograph. The build is checked for this every time and fails if anything leaks.
+- **The review copy.** Unlisted, not locked. It is not linked from anywhere, is marked noindex, sends no referrer when a link is followed, and sits behind a random key of 32 characters. Anyone given the address can read it. To cut off access, change the `REVIEW_KEY` secret and re-run the workflow.
+- **The repository.** This is the limit. The repository is public, because GitHub's free plan only serves Pages from public repositories. A saved draft, its photographs, every old version, and the downloadable build that contains the review copy can all be read on GitHub by someone who goes looking. To close that gap, upgrade the account to GitHub Pro and make the repository private. Nothing in the code needs to change. Until then, anything confidential should stay out of the CMS.
 
 ## Private preview of the print reconstructions
 
@@ -70,8 +87,9 @@ These need your own sign-in, so they have not been done.
 1. Go to https://app.pagescms.org and sign in with GitHub as `amarshat`.
 2. Install the Pages CMS GitHub App. Choose **Only select repositories** and pick `shikha-das-shankar` only.
 3. Open the project and choose the `main` branch. You should see **Writing**, **Pages** and **Photographs** in the sidebar. If the configuration is reported as invalid, the message will point at `.pages.yml`.
-4. Under **Collaborators**, invite an email address of your own first and try the editor as Shikha would: save a draft journal piece, upload a photograph, publish, edit, unpublish. Check each save produces a commit and a green run under Actions, and that the draft never appears on the site. Remove the test piece afterwards (delete its file in Git).
-5. Invite Shikha's email address and send her `docs/author-guide.md`.
+4. Set the review key, if it is not set already: `gh secret set REVIEW_KEY --repo amarshat/shikha-das-shankar --body "$(openssl rand -hex 16)"`. Keep a note of the value. The review address is the site address followed by `review/<key>/`.
+5. Under **Collaborators**, invite an email address of your own first and try the editor as Shikha would: save a draft journal piece, upload a photograph, read it on the review copy, publish, edit, unpublish. Check each save produces a commit and a green run under Actions, and that the draft never appears on the site. Remove the test piece afterwards (delete its file in Git).
+6. Invite Shikha's email address and send her `docs/author-guide.md` and her review address.
 
 ## Launch checklist
 
@@ -85,7 +103,8 @@ These need your own sign-in, so they have not been done.
 | Check | Result |
 | --- | --- |
 | Site builds, 53 pages | Passed locally |
-| Content rules, Markdown safety, CMS choices match the site (46 tests) | Passed locally |
+| Content rules, Markdown safety, review address, CMS choices match the site (53 tests) | Passed locally |
+| A draft with a photograph: absent from the public build, present in the review copy | Passed locally with a temporary fixture |
 | Drafts, uncleared text and private links absent from the built files | Passed locally |
 | Internal links and images resolve under the project base path | Passed locally |
 | Layout at 1440, 390 and 320 pixels wide, no sideways scrolling | Checked by screenshot |

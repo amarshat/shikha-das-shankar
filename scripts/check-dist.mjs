@@ -77,6 +77,20 @@ for (const episode of episodes) {
   if (title.length > 12) found(`Unpublished episode "${title}" appears`, ({ text }) => text.includes(title));
 }
 
+// Every upload that reached the site is used by a published page. Photographs
+// belonging to drafts, and scans that are not cleared, must have been left out.
+const uploadsDir = path.join(dist, 'uploads');
+const everyText = texts.map(({ text }) => text).join('\n');
+for (const file of files.filter((f) => f.startsWith(uploadsDir + path.sep))) {
+  const relative = path.relative(uploadsDir, file).split(path.sep).join('/');
+  if (!everyText.includes(`/uploads/${relative}`) && !everyText.includes(`/uploads/${encodeURI(relative)}`)) {
+    fail(`uploads/${relative} is in the built site but no published page uses it`);
+  }
+}
+
+// The review copy is added after this check and must not be present yet.
+if (existsSync(path.join(dist, 'review'))) fail('A review copy is already inside the site. Run this check before "npm run build:review".');
+
 // 4. Every internal link and image resolves to a real file.
 const html = texts.filter(({ file }) => file.endsWith('.html'));
 const base = (html.find(({ file }) => file === 'index.html')?.text.match(/<link rel="icon" href="([^"]*)favicon\.svg"/)?.[1] ?? '/');

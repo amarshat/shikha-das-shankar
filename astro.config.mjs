@@ -3,11 +3,14 @@ import sitemap from '@astrojs/sitemap';
 import { unified } from '@astrojs/markdown-remark';
 import rehypeEditorial from './src/lib/rehype-editorial.mjs';
 import shrinkUploads from './src/lib/shrink-uploads.mjs';
+import pruneUploads from './src/lib/prune-uploads.mjs';
 
 // Where the site lives. Defaults suit GitHub Pages project hosting.
 // For a custom domain set SITE_URL=https://example.com and BASE_PATH=/
 const site = process.env.SITE_URL || 'https://amarshat.github.io';
 const base = process.env.BASE_PATH || '/shikha-das-shankar';
+
+const showsDrafts = ['REVIEW_BUILD', 'SHOW_DRAFTS', 'PRIVATE_PREVIEW'].some((name) => process.env[name] === '1');
 
 export default defineConfig({
   site,
@@ -17,6 +20,8 @@ export default defineConfig({
   compressHTML: true,
   integrations: [
     sitemap({ filter: (page) => !page.includes('/404') }),
+    // Builds that show drafts keep every upload. The public build keeps only what it uses.
+    pruneUploads({ enabled: !showsDrafts }),
     shrinkUploads(),
   ],
   markdown: {

@@ -1,9 +1,11 @@
 import { getCollection, getEntry } from 'astro:content';
 import { buildCatalogue, featuredStories, type RawEntry, type Story } from './policy';
 
-// Drafts and the private workspace are visible only when explicitly asked for
-// on a developer's machine. A normal build shows published work only.
-const showDrafts = import.meta.env.DEV || process.env.SHOW_DRAFTS === '1';
+// A normal build shows published work only. Drafts appear in three places:
+// local development, a local build that asks for them, and the review copy
+// of the site that the author reads before publishing (see scripts/build-review.mjs).
+const isReview = process.env.REVIEW_BUILD === '1';
+const showDrafts = import.meta.env.DEV || process.env.SHOW_DRAFTS === '1' || isReview;
 const includePrivate = process.env.PRIVATE_PREVIEW === '1';
 
 let cache: Story[] | undefined;
@@ -49,4 +51,4 @@ export async function getPage<T extends 'site' | 'home' | 'about' | 'lifeStories
   return entry;
 }
 
-export const previewMode = { showDrafts, includePrivate };
+export const previewMode = { showDrafts, includePrivate, isReview };

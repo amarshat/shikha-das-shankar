@@ -18,8 +18,11 @@ const mediums = (Object.keys(MEDIUM_LABELS) as Medium[]).filter((medium) => stor
 const hasPrint = mediums.includes('newspaper') || mediums.includes('magazine');
 
 const isPrint = (medium: Medium) => medium === 'newspaper' || medium === 'magazine';
-const recent = stories.filter((story) => !isPrint(story.medium));
-const print = stories.filter((story) => isPrint(story.medium));
+// Drafts exist only in the review copy and in local preview. They are listed first there.
+const drafts = stories.filter((story) => story.isDraft);
+const live = stories.filter((story) => !story.isDraft);
+const recent = live.filter((story) => !isPrint(story.medium));
+const print = live.filter((story) => isPrint(story.medium));
 ---
 
 <BaseLayout title={page.heading} description={page.intro}>
@@ -76,6 +79,16 @@ const print = stories.filter((story) => isPrint(story.medium));
       </form>
 
       <p class="count meta" data-count aria-live="polite">{stories.length} pieces</p>
+
+      {
+        drafts.length > 0 && (
+          <section class="group group--drafts" data-group aria-labelledby="group-drafts">
+            <h2 id="group-drafts" class="group-title">Drafts, not yet published</h2>
+            <p class="group-note muted">These are not on the public site. Open one to read it as it will appear.</p>
+            {drafts.map((story) => <StoryLine story={story} topicTitles={topicTitles} />)}
+          </section>
+        )
+      }
 
       {
         recent.length > 0 && (

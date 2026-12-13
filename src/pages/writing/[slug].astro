@@ -26,6 +26,7 @@ const topics = story.topics.map((slug) => ({ slug, title: topicTitles[slug] })).
 
 const entry = await getStoryEntry(story);
 const Content = entry ? (await render(entry)).Content : undefined;
+const words = (entry?.body ?? '').split(/\s+/).filter(Boolean).length;
 
 const isPrint = story.medium === 'newspaper' || story.medium === 'magazine';
 const readsHere = !isPrint && Boolean(Content);
@@ -65,7 +66,7 @@ const jsonLd = readsHere && story.date
 
   {
     isPrint && (
-      <PrintEdition story={story} topicTitles={topicTitles}>
+      <PrintEdition story={story} topicTitles={topicTitles} words={words}>
         {Content && <Content />}
       </PrintEdition>
     )

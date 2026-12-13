@@ -4,6 +4,8 @@
 // Reading mode: the same text in a single comfortable column.
 // Original clipping: the scan itself, only when cleared for display.
 // The body exists once in the page; the two text views are a change of layout.
+// A long piece is set in one column from the start: columns taller than the
+// screen would send the reader back up the page at the foot of each one.
 import type { Story } from '../lib/policy';
 import { genreLabel } from '../lib/labels';
 import { href, publishedLabel } from '../lib/site';
@@ -11,11 +13,15 @@ import { href, publishedLabel } from '../lib/site';
 interface Props {
   story: Story;
   topicTitles: Record<string, string>;
+  /** Length of the article text, which decides how it is set. */
+  words?: number;
 }
 
-const { story, topicTitles } = Astro.props;
+const { story, topicTitles, words = 0 } = Astro.props;
 const when = publishedLabel(story);
 const readable = story.canRead;
+const long = readable && words > 800;
+const original = story.medium === 'magazine' ? 'Original page' : 'Original clipping';
 const hasBox = story.sidebarPoints.length > 0;
 const reconstructionNote =
   `Digital reconstruction of the original print article. First published in ${story.publication}` +
@@ -43,9 +49,9 @@ const facts = [
 ---
 
 <article
-  class:list={['edition', `edition--${story.medium}`, `layout--${story.layout}`, { 'has-scan': Boolean(story.scan) }]}
+  class:list={['edition', `edition--${story.medium}`, `layout--${story.layout}`, { 'has-scan': Boolean(story.scan), 'is-long': long }]}
   data-edition
-  data-view="edition"
+  data-view={long ? 'reading' : 'edition'}
 >
   <div class="wrap">
     <div class="sheet">
@@ -56,7 +62,7 @@ const facts = [
       </p>
 
       {
-        readable && (
+        readable && !long && (
           <div class="views" role="group" aria-label="How to read this piece" data-views hidden>
             <button type="button" data-view-button="edition" aria-pressed="true">
               Restored edition
@@ -64,7 +70,7 @@ const facts = [
             <button type="button" data-view-button="reading" aria-pressed="false">
               Reading mode
             </button>
-            {story.scan && <a href="#clipping">Original clipping</a>}
+            {story.scan && <a href="#clipping">{original}</a>}
           </div>
         )
       }
@@ -471,6 +477,97 @@ const facts = [
     font-weight: 600;
   }
 
+  /* An interviewer's question: a paragraph set wholly in bold */
+  .body :global(p:has(> strong:only-child)) {
+    margin-top: 1.1em;
+    text-indent: 0;
+    break-after: avoid;
+  }
+
+  .body :global(p:has(> strong:only-child) + p) {
+    text-indent: 0;
+  }
+
+  /* A magazine piece opens on a raised initial */
+  .edition--magazine .body > :global(p:first-child)::first-letter {
+    float: left;
+    margin: 0.06em 0.06em 0 0;
+    font-family: var(--display);
+    font-size: 3.5em;
+    font-weight: 500;
+    line-height: 0.8;
+  }
+
+  .body :global(table) {
+    width: 100%;
+    margin: 1.2em 0;
+    border-collapse: collapse;
+    font-family: var(--sans);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    text-align: left;
+    hyphens: manual;
+  }
+
+  .body :global(th),
+  .body :global(td) {
+    padding: 0.45rem 0.6rem 0.45rem 0;
+    border-top: 1px solid var(--rule-deep);
+    vertical-align: top;
+  }
+
+  .body :global(th) {
+    border-top: 2px solid var(--ink);
+    font-weight: 600;
+  }
+
+  /* Below a rule: the boxes and panels that ran beside the story */
+  .body :global(hr) {
+    column-span: all;
+    margin: 2.75rem 0 1.75rem;
+    border: 0;
+    border-top: 3px double var(--ink);
+  }
+
+  .edition .body :global(hr ~ *) {
+    font-family: var(--sans);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    text-indent: 0;
+    hyphens: manual;
+  }
+
+  .edition .body :global(hr ~ p + p) {
+    margin-top: 0.7em;
+  }
+
+  .edition .body :global(hr ~ h3) {
+    margin: 2em 0 0.5em;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--ink);
+    font-family: var(--sans);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .edition .body :global(hr + h3) {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .edition[data-view='reading'] .body :global(hr ~ p),
+  .edition[data-view='reading'] .body :global(hr ~ ul) {
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  .edition .body :global(hr ~ table) {
+    font-size: 0.8125rem;
+  }
+
   /* Reading mode: one quiet column */
   [data-view='reading'] .head {
     display: block;
@@ -714,6 +811,11 @@ const facts = [
   }
 
   @media (max-width: 48rem) {
+    .body :global(table) {
+      display: block;
+      overflow-x: auto;
+    }
+
     .heads,
     .plate,
     .pull,

@@ -1,0 +1,424 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Closing from '../../components/Closing.astro';
+import { getPage, getStories } from '../../lib/catalogue';
+import { genreLabel, sourceLine, storyPath } from '../../lib/labels';
+import { emphasis, href } from '../../lib/site';
+
+const page = (await getPage('lifeStories')).data;
+const stories = await getStories();
+// Profiles and the features about turning points in a life: the nearest
+// published relatives of a life story. Never presented as commissions.
+const examples = [
+  ...stories.filter((story) => story.genre === 'profile'),
+  ...stories.filter((story) => story.genre === 'feature' && story.topics.includes('people-and-society')),
+].slice(0, 3);
+---
+
+<BaseLayout title={page.heading} description={page.intro}>
+  <section class="hero">
+    <div class="wrap grid">
+      <div class="hero-text">
+        <p class="label label--rule">{page.label}</p>
+        <h1 class="display-1" set:html={emphasis(page.heading)} />
+        <p class="lede">{page.intro}</p>
+        <p class="hero-action">
+          <a class="button" href={href('/contact/')}>{page.closingCta} <span aria-hidden="true">→</span></a>
+        </p>
+      </div>
+      {
+        page.portrait && (
+          <figure class="photo hero-photo">
+            <img src={href(page.portrait)} alt={page.portraitAlt ?? ''} width="1200" height="1600" />
+          </figure>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section why">
+    <div class="wrap grid">
+      <h2 class="display-2 why-heading reveal">{page.whyHeading}</h2>
+      <div class="why-text reveal">
+        {page.whyText.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+    </div>
+  </section>
+
+  {
+    page.quote && (
+      <section class="quote-band">
+        <div class="wrap">
+          <blockquote class="reveal">
+            <p>{page.quote}</p>
+          </blockquote>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section" aria-labelledby="offerings-heading">
+    <div class="wrap">
+      <h2 id="offerings-heading" class="label">{page.offeringsHeading}</h2>
+      <div class="offerings">
+        {
+          page.offerings.map((offering) => (
+            <article class="offering reveal">
+              <h3 class="display-3">{offering.title}</h3>
+              <p>{offering.text}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section process" aria-labelledby="process-heading">
+    <div class="wrap grid">
+      <header class="process-head reveal">
+        <p class="label">{page.processLabel}</p>
+        <h2 id="process-heading" class="display-2">{page.processHeading}</h2>
+        {page.processIntro && <p class="muted">{page.processIntro}</p>}
+      </header>
+      <ol class="steps">
+        {
+          page.steps.map((step, index) => (
+            <li class="step reveal">
+              <span class="num" aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <div>
+                <h3 class="display-3">{step.title}</h3>
+                <p>{step.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="promise-heading">
+    <div class="wrap">
+      <h2 id="promise-heading" class="display-2 promise-heading reveal">{page.promiseHeading}</h2>
+      <dl class="promises">
+        {
+          page.promises.map((promise) => (
+            <div class="reveal">
+              <dt>{promise.title}</dt>
+              <dd>{promise.text}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  {
+    examples.length > 0 && page.exampleHeading && (
+      <section class="section rule-top" aria-labelledby="examples-heading">
+        <div class="wrap grid">
+          <header class="examples-head reveal">
+            <h2 id="examples-heading" class="display-3">{page.exampleHeading}</h2>
+            {page.exampleText && <p class="muted">{page.exampleText}</p>}
+          </header>
+          <ul class="examples">
+            {examples.map((story) => (
+              <li class="reveal">
+                <p class="kicker">{genreLabel(story)}</p>
+                <h3>
+                  <a href={href(storyPath(story))}>{story.title}</a>
+                </h3>
+                <p class="meta">{sourceLine(story)}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <Closing heading={page.closingHeading} text={page.closingText} cta={page.closingCta} />
+</BaseLayout>
+
+<style>
+  .hero {
+    padding-block: clamp(3rem, 7vw, 6rem);
+    background: #dfd9cb;
+  }
+
+  .hero .label {
+    color: #6f432d;
+  }
+
+  .hero .grid {
+    align-items: center;
+    row-gap: 3rem;
+  }
+
+  .hero-text {
+    grid-column: 1 / span 7;
+  }
+
+  .hero h1 :global(em) {
+    color: var(--olive);
+  }
+
+  .hero .lede {
+    max-width: 32rem;
+    margin: 2rem 0 0;
+  }
+
+  .hero-action {
+    margin: 2.5rem 0 0;
+  }
+
+  .hero-photo {
+    grid-column: 9 / span 4;
+  }
+
+  .hero-photo img {
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 60% 40%;
+  }
+
+  .why .grid {
+    row-gap: 2rem;
+  }
+
+  .why-heading {
+    grid-column: 1 / span 5;
+  }
+
+  .why-text {
+    grid-column: 7 / span 6;
+    font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.25rem);
+    line-height: 1.7;
+  }
+
+  .why-text p:first-child::first-letter {
+    float: left;
+    margin: 0.08em 0.1em 0 -0.04em;
+    font-family: var(--display);
+    font-size: 4.3em;
+    font-weight: 500;
+    line-height: 0.74;
+    color: var(--olive);
+  }
+
+  .quote-band {
+    padding-block: clamp(3rem, 7vw, 5.5rem);
+    border-block: 1px solid var(--rule);
+    text-align: center;
+  }
+
+  .quote-band blockquote {
+    margin: 0;
+  }
+
+  .quote-band p {
+    max-width: 18em;
+    margin: 0 auto;
+    font-family: var(--display);
+    font-size: clamp(2rem, 1.3rem + 3.2vw, 3.75rem);
+    font-style: italic;
+    line-height: 1.08;
+    color: var(--olive);
+    text-wrap: balance;
+  }
+
+  .offerings {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.5rem clamp(1.5rem, 4vw, 4rem);
+  }
+
+  .offering {
+    padding-top: 1.5rem;
+    border-top: 2px solid var(--ink);
+  }
+
+  .offering p {
+    margin: 1rem 0 0;
+    color: #45473f;
+  }
+
+  .process {
+    background: var(--parchment);
+  }
+
+  .process .label {
+    color: #7d4d35;
+  }
+
+  .process .muted {
+    color: var(--stone-deep);
+  }
+
+  .process .grid {
+    row-gap: 2.5rem;
+  }
+
+  .process-head {
+    grid-column: 1 / span 5;
+    align-self: start;
+    position: sticky;
+    top: 2rem;
+  }
+
+  .process-head .muted {
+    max-width: 24rem;
+    margin: 1.5rem 0 0;
+    font-size: 1.0625rem;
+  }
+
+  .steps {
+    grid-column: 7 / span 6;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .step {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    padding-block: 2rem;
+    border-top: 1px solid var(--rule-deep);
+  }
+
+  .step:last-child {
+    border-bottom: 1px solid var(--rule-deep);
+  }
+
+  .num {
+    padding-top: 0.2rem;
+    font-family: var(--display);
+    font-size: 1.75rem;
+    font-style: italic;
+    line-height: 1;
+    color: var(--terracotta-ink);
+  }
+
+  .step p {
+    margin: 0.8rem 0 0;
+  }
+
+  .promise-heading {
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  .promises {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2rem clamp(1.5rem, 3vw, 3rem);
+    margin: 0;
+  }
+
+  .promises > div {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--rule-deep);
+  }
+
+  .promises dt {
+    font-family: var(--display);
+    font-size: 1.625rem;
+    font-style: italic;
+    line-height: 1.1;
+    color: var(--olive);
+  }
+
+  .promises dd {
+    margin: 0.75rem 0 0;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+
+  .examples-head {
+    grid-column: 1 / span 4;
+  }
+
+  .examples-head .muted {
+    margin: 1.25rem 0 0;
+    font-size: 1.0625rem;
+  }
+
+  .examples {
+    grid-column: 6 / span 7;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .examples li {
+    padding-block: 1.5rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .examples li:last-child {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .examples h3 {
+    font-size: clamp(1.5rem, 1.3rem + 0.9vw, 2rem);
+    line-height: 1.12;
+  }
+
+  .examples a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .examples a:hover {
+    color: var(--olive);
+  }
+
+  .examples .meta {
+    margin: 0.5rem 0 0;
+  }
+
+  .kicker {
+    margin: 0 0 0.5rem;
+    font-family: var(--sans);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--terracotta-ink);
+  }
+
+  @media (max-width: 60rem) {
+    .hero-text,
+    .why-heading,
+    .why-text,
+    .process-head,
+    .steps,
+    .examples-head,
+    .examples {
+      grid-column: 1 / -1;
+    }
+
+    .hero-photo {
+      grid-column: 1 / -1;
+      max-width: 22rem;
+    }
+
+    .process-head {
+      position: static;
+    }
+
+    .offerings {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .promises {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 34rem) {
+    .promises {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

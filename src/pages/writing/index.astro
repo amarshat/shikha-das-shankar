@@ -1,0 +1,348 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Closing from '../../components/Closing.astro';
+import StoryLine from '../../components/StoryLine.astro';
+import { getPage, getStories } from '../../lib/catalogue';
+import { MEDIUM_LABELS, type Medium } from '../../lib/taxonomy';
+import { emphasis } from '../../lib/site';
+
+const site = (await getPage('site')).data;
+const page = (await getPage('writing')).data;
+const home = (await getPage('home')).data;
+const stories = await getStories();
+
+const topicTitles = Object.fromEntries(site.topics.map((topic) => [topic.slug, topic.title]));
+// Only offer a filter when there is something behind it. No empty categories.
+const topics = site.topics.filter((topic) => stories.some((story) => story.topics.includes(topic.slug)));
+const mediums = (Object.keys(MEDIUM_LABELS) as Medium[]).filter((medium) => stories.some((story) => story.medium === medium));
+const hasPrint = mediums.includes('newspaper') || mediums.includes('magazine');
+
+const isPrint = (medium: Medium) => medium === 'newspaper' || medium === 'magazine';
+const recent = stories.filter((story) => !isPrint(story.medium));
+const print = stories.filter((story) => isPrint(story.medium));
+---
+
+<BaseLayout title={page.heading} description={page.intro}>
+  <section class="intro">
+    <div class="wrap">
+      <p class="label label--rule">{page.label}</p>
+      <h1 class="display-1" set:html={emphasis(page.heading)} />
+      <p class="lede measure">{page.intro}</p>
+    </div>
+  </section>
+
+  <section class="index" aria-label="All writing">
+    <div class="wrap">
+      <form class="filters" role="search" aria-label="Filter the writing" data-filters hidden>
+        <fieldset>
+          <legend class="meta">Subject</legend>
+          <div class="chips">
+            <button type="button" data-filter="topic" data-value="" aria-pressed="true">All</button>
+            {
+              topics.map((topic) => (
+                <button type="button" data-filter="topic" data-value={topic.slug} aria-pressed="false">
+                  {topic.title}
+                </button>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend class="meta">Medium</legend>
+          <div class="chips">
+            <button type="button" data-filter="medium" data-value="" aria-pressed="true">All</button>
+            {
+              mediums.map((medium) => (
+                <button type="button" data-filter="medium" data-value={medium} aria-pressed="false">
+                  {MEDIUM_LABELS[medium]}
+                </button>
+              ))
+            }
+            {
+              hasPrint && mediums.includes('newspaper') && mediums.includes('magazine') && (
+                <button type="button" data-filter="medium" data-value="print" aria-pressed="false">
+                  All print
+                </button>
+              )
+            }
+          </div>
+        </fieldset>
+
+        <div class="search">
+          <label class="meta" for="story-search">Search</label>
+          <input id="story-search" type="search" name="q" autocomplete="off" placeholder="A person, a place, a publication" />
+        </div>
+      </form>
+
+      <p class="count meta" data-count aria-live="polite">{stories.length} pieces</p>
+
+      {
+        recent.length > 0 && (
+          <section class="group" data-group aria-labelledby="group-recent">
+            <h2 id="group-recent" class="group-title">Features, reviews and reporting</h2>
+            {recent.map((story) => <StoryLine story={story} topicTitles={topicTitles} />)}
+          </section>
+        )
+      }
+
+      {
+        print.length > 0 && (
+          <section class="group" data-group aria-labelledby="group-print">
+            <h2 id="group-print" class="group-title">From the print years</h2>
+            <p class="group-note muted">{home.archiveIntro}</p>
+            {print.map((story) => <StoryLine story={story} topicTitles={topicTitles} />)}
+          </section>
+        )
+      }
+
+      <p class="empty" data-empty hidden>
+        Nothing matches that just yet. <button type="button" data-reset>Clear the filters</button>
+      </p>
+    </div>
+  </section>
+
+  <Closing heading={home.closingHeading} text={home.closingText} cta={home.closingCta} />
+</BaseLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-filters]');
+  const stories = Array.from(document.querySelectorAll<HTMLElement>('[data-story]'));
+  const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-group]'));
+  const count = document.querySelector<HTMLElement>('[data-count]');
+  const empty = document.querySelector<HTMLElement>('[data-empty]');
+  const search = document.querySelector<HTMLInputElement>('#story-search');
+
+  if (form && search) {
+    form.hidden = false;
+    const state = { topic: '', medium: '', q: '' };
+    const buttons = Array.from(form.querySelectorAll<HTMLButtonElement>('button[data-filter]'));
+    const known = (key: string, value: string) => buttons.some((b) => b.dataset.filter === key && b.dataset.value === value);
+
+    const read = () => {
+      const params = new URLSearchParams(location.search);
+      const topic = params.get('topic') ?? '';
+      const medium = params.get('medium') ?? '';
+      state.topic = known('topic', topic) ? topic : '';
+      state.medium = known('medium', medium) ? medium : '';
+      state.q = (params.get('q') ?? '').slice(0, 80);
+      search.value = state.q;
+    };
+
+    const write = () => {
+      const params = new URLSearchParams();
+      if (state.topic) params.set('topic', state.topic);
+      if (state.medium) params.set('medium', state.medium);
+      if (state.q) params.set('q', state.q);
+      const query = params.toString();
+      history.replaceState(null, '', query ? `?${query}` : location.pathname);
+    };
+
+    const apply = () => {
+      const words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
+      let shown = 0;
+      for (const story of stories) {
+        const medium = story.dataset.medium ?? '';
+        const okTopic = !state.topic || (story.dataset.topics ?? '').split(' ').includes(state.topic);
+        const okMedium =
+          !state.medium || medium === state.medium || (state.medium === 'print' && (medium === 'newspaper' || medium === 'magazine'));
+        const text = story.dataset.text ?? '';
+        const okText = words.every((word) => text.includes(word));
+        const visible = okTopic && okMedium && okText;
+        story.hidden = !visible;
+        if (visible) shown += 1;
+      }
+      for (const group of groups) {
+        group.hidden = !group.querySelector('[data-story]:not([hidden])');
+      }
+      for (const button of buttons) {
+        const key = button.dataset.filter as 'topic' | 'medium';
+        button.setAttribute('aria-pressed', String(state[key] === button.dataset.value));
+      }
+      if (count) count.textContent = `${shown} ${shown === 1 ? 'piece' : 'pieces'}`;
+      if (empty) empty.hidden = shown !== 0;
+    };
+
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        const key = button.dataset.filter as 'topic' | 'medium';
+        state[key] = button.dataset.value ?? '';
+        write();
+        apply();
+      });
+    }
+
+    search.addEventListener('input', () => {
+      state.q = search.value.trim();
+      write();
+      apply();
+    });
+
+    form.addEventListener('submit', (event) => event.preventDefault());
+
+    document.querySelector('[data-reset]')?.addEventListener('click', () => {
+      state.topic = '';
+      state.medium = '';
+      state.q = '';
+      search.value = '';
+      write();
+      apply();
+    });
+
+    window.addEventListener('popstate', () => {
+      read();
+      apply();
+    });
+
+    read();
+    apply();
+  }
+</script>
+
+<style>
+  .intro {
+    padding-block: clamp(3rem, 7vw, 6rem) clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .intro h1 :global(em) {
+    color: var(--olive);
+  }
+
+  .intro .lede {
+    margin: 2rem 0 0;
+  }
+
+  .index {
+    padding-bottom: var(--section);
+  }
+
+  .filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.2fr) minmax(12rem, 0.9fr);
+    gap: 1.5rem var(--gap);
+    padding-block: 1.75rem;
+    border-top: 2px solid var(--ink);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .filters[hidden] {
+    display: none;
+  }
+
+  fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend,
+  .search label {
+    display: block;
+    margin-bottom: 0.7rem;
+    padding: 0;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.25rem;
+  }
+
+  .chips button {
+    padding: 0.2rem 0;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    background: none;
+    font-family: var(--sans);
+    font-size: 0.9375rem;
+    color: var(--stone);
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .chips button:hover {
+    color: var(--ink);
+  }
+
+  .chips button[aria-pressed='true'] {
+    color: var(--ink);
+    border-bottom-color: var(--terracotta);
+  }
+
+  .search input {
+    width: 100%;
+    padding: 0.35rem 0;
+    border: 0;
+    border-bottom: 1px solid var(--stone);
+    border-radius: 0;
+    background: transparent;
+    font-family: var(--serif);
+    font-size: 1.0625rem;
+    font-style: italic;
+    color: var(--ink);
+  }
+
+  .search input::placeholder {
+    color: var(--stone);
+    opacity: 1;
+  }
+
+  .search input:focus-visible {
+    outline: none;
+    border-bottom: 2px solid var(--olive);
+  }
+
+  .count {
+    margin: 1.25rem 0 0;
+  }
+
+  .group {
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .group-title {
+    margin-bottom: 1.25rem;
+    font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+    font-style: italic;
+    font-weight: 400;
+    color: var(--olive);
+  }
+
+  .group-note {
+    max-width: 38rem;
+    margin: -0.5rem 0 1.75rem;
+    font-size: 1.0625rem;
+  }
+
+  .empty {
+    margin: 3rem 0 0;
+    font-family: var(--display);
+    font-size: 1.5rem;
+    font-style: italic;
+  }
+
+  .empty[hidden] {
+    display: none;
+  }
+
+  .empty button {
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid currentColor;
+    background: none;
+    font: inherit;
+    color: var(--olive);
+    cursor: pointer;
+  }
+
+  @media (max-width: 60rem) {
+    .filters {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

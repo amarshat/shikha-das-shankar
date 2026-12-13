@@ -1,0 +1,54 @@
+---
+import { emphasis, href } from '../lib/site';
+
+interface Props {
+  heading: string;
+  text?: string;
+  cta: string;
+  note?: string;
+  to?: string;
+}
+
+const { heading, text, cta, note, to = '/contact/' } = Astro.props;
+---
+
+<section class="closing section section--olive">
+  <div class="wrap inner reveal">
+    <h2 class="display-1" set:html={emphasis(heading)} />
+    {text && <p class="lede">{text}</p>}
+    <p class="action">
+      <a class="button" href={href(to)}>{cta} <span aria-hidden="true">→</span></a>
+    </p>
+    {note && <p class="note">{note}</p>}
+  </div>
+</section>
+
+<style>
+  .inner {
+    max-width: calc(54rem + 2 * var(--gutter));
+    text-align: center;
+  }
+
+  h2 {
+    color: var(--paper);
+  }
+
+  .lede {
+    max-width: 34rem;
+    margin: 1.75rem auto 0;
+    color: #ebe6da;
+  }
+
+  .action {
+    margin: 2.5rem 0 0;
+  }
+
+  .note {
+    margin: 2rem auto 0;
+    max-width: 30rem;
+    font-family: var(--sans);
+    font-size: 0.8125rem;
+    letter-spacing: 0.03em;
+    color: #cfd3c4;
+  }
+</style>

@@ -1,0 +1,109 @@
+---
+import { Font } from 'astro:assets';
+import '../styles/global.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { getPage, previewMode } from '../lib/catalogue';
+import { absolute, href, plain } from '../lib/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article';
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  noindex?: boolean;
+}
+
+const site = (await getPage('site')).data;
+const { title, description = site.description, image = site.shareImage, type = 'website', jsonLd, noindex = false } = Astro.props;
+
+const pageTitle = title ? `${plain(title)} · ${site.name}` : `${site.name} · ${site.designation}`;
+const canonical = absolute(Astro.url.pathname);
+const shareImage = image ? absolute(image) : undefined;
+// The review build stays out of search engines until launch (see README).
+const indexable = process.env.ALLOW_INDEXING === '1' && !noindex && !previewMode.includePrivate;
+const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {!indexable && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="theme-color" content="#F7F4ED" />
+    <link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${site.name}: Journal`} href={href('/journal.xml')} />
+
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title ? plain(title) : site.name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {shareImage && <meta property="og:image" content={shareImage} />}
+    <meta name="twitter:card" content={shareImage ? 'summary_large_image' : 'summary'} />
+
+    <Font cssVariable="--font-display" preload />
+    <Font cssVariable="--font-serif" preload />
+    <Font cssVariable="--font-sans" />
+
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+    {schemas.map((schema) => <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />)}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    {
+      (previewMode.includePrivate || previewMode.showDrafts) && (
+        <p class="preview-banner" role="status">
+          Private preview on this computer. Drafts{previewMode.includePrivate ? ' and uncleared print material' : ''} are
+          shown here and are not part of the public site.
+        </p>
+      )
+    }
+    <SiteHeader name={site.name} />
+    <main id="main">
+      <slot />
+    </main>
+    <SiteFooter site={site} />
+
+    <script>
+      // Reveal sections gently as they scroll into view.
+      const items = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window && items.length) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                observer.unobserve(entry.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+        );
+        items.forEach((item) => observer.observe(item));
+      } else {
+        items.forEach((item) => item.classList.add('is-visible'));
+      }
+    </script>
+  </body>
+</html>
+
+<style>
+  .preview-banner {
+    margin: 0;
+    padding: 0.5rem var(--gutter);
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--sans);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-align: center;
+  }
+</style>

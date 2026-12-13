@@ -1,0 +1,274 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPage } from '../../lib/catalogue';
+import { emphasis, href } from '../../lib/site';
+
+const site = (await getPage('site')).data;
+const page = (await getPage('contact')).data;
+---
+
+<BaseLayout title="Contact" description={page.intro}>
+  <section class="top">
+    <div class="wrap grid">
+      <div class="top-text">
+        <p class="label label--rule">{page.label}</p>
+        <h1 class="display-1" set:html={emphasis(page.heading)} />
+        <p class="lede">{page.intro}</p>
+
+        <dl class="reach">
+          <div>
+            <dt>Email</dt>
+            <dd><a class="email" href={`mailto:${site.email}`}>{site.email}</a></dd>
+          </div>
+          <div>
+            <dt>Elsewhere</dt>
+            <dd>
+              {
+                site.social.map((item, index) => (
+                  <>
+                    {index > 0 && <span aria-hidden="true"> · </span>}
+                    <a href={item.url} rel="me noopener noreferrer">
+                      {item.label}
+                    </a>
+                  </>
+                ))
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>Based in</dt>
+            <dd>{site.location}</dd>
+          </div>
+        </dl>
+      </div>
+
+      {
+        page.portrait && (
+          <figure class="photo top-photo">
+            <img src={href(page.portrait)} alt={page.portraitAlt ?? ''} width="1600" height="1032" />
+          </figure>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section note-section">
+    <div class="wrap grid">
+      <header class="note-head">
+        <h2 class="display-2">{page.formHeading}</h2>
+        <p class="muted">{page.privacyNote}</p>
+      </header>
+
+      <form class="note" data-note data-to={site.email} hidden>
+        <div class="field">
+          <label for="note-name">Your name</label>
+          <input id="note-name" name="name" type="text" autocomplete="name" required />
+        </div>
+
+        <div class="field">
+          <label for="note-kind">What kind of writing project do you have in mind?</label>
+          <select id="note-kind" name="kind">
+            {page.projectTypes.map((type) => <option>{type}</option>)}
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="note-message">Tell me a little about your idea</label>
+          <textarea id="note-message" name="message" rows="6" required></textarea>
+        </div>
+
+        <p class="form-note meta" id="note-help">{page.formNote}</p>
+        <p>
+          <button class="button" type="submit" aria-describedby="note-help">
+            Open my email <span aria-hidden="true">→</span>
+          </button>
+        </p>
+        <p class="status meta" data-status role="status" aria-live="polite"></p>
+      </form>
+
+      <noscript>
+        <p class="no-form">
+          Write to me at <a href={`mailto:${site.email}`}>{site.email}</a>.
+        </p>
+      </noscript>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // The site has no server, so nothing here is sent or stored. The form
+  // composes an email in the visitor's own mail app, for them to send.
+  const form = document.querySelector<HTMLFormElement>('[data-note]');
+  if (form) {
+    form.hidden = false;
+    const status = form.querySelector<HTMLElement>('[data-status]');
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      const name = String(data.get('name') ?? '').trim();
+      const kind = String(data.get('kind') ?? '').trim();
+      const message = String(data.get('message') ?? '').trim();
+      const subject = `${kind || 'A note'}, from ${name}`;
+      const body = `${message}\n\n${name}`;
+      const to = form.dataset.to ?? '';
+      location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      if (status) {
+        status.textContent = `Your email app should now be open with your note. If nothing happened, please write to ${to} directly.`;
+      }
+    });
+  }
+</script>
+
+<style>
+  .top {
+    padding-block: clamp(3rem, 7vw, 6rem);
+  }
+
+  .top .grid {
+    align-items: center;
+    row-gap: 3rem;
+  }
+
+  .top-text {
+    grid-column: 1 / span 6;
+  }
+
+  .top h1 :global(em) {
+    color: var(--olive);
+  }
+
+  .top .lede {
+    max-width: 30rem;
+    margin: 2rem 0 0;
+  }
+
+  .top-photo {
+    grid-column: 8 / span 5;
+  }
+
+  .reach {
+    margin: 2.5rem 0 0;
+    max-width: 30rem;
+  }
+
+  .reach div {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    align-items: baseline;
+    padding-block: 0.9rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .reach div:last-child {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .reach dt {
+    font-family: var(--sans);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--terracotta-ink);
+  }
+
+  .reach dd {
+    margin: 0;
+  }
+
+  .email {
+    font-family: var(--display);
+    font-size: 1.5rem;
+    font-style: italic;
+  }
+
+  .note-section {
+    background: var(--parchment);
+  }
+
+  .note-section .grid {
+    row-gap: 2rem;
+  }
+
+  .note-head {
+    grid-column: 1 / span 4;
+  }
+
+  .note-head .muted {
+    margin: 1.5rem 0 0;
+    font-size: 1.0625rem;
+    color: var(--stone-deep);
+  }
+
+  .note {
+    grid-column: 6 / span 7;
+  }
+
+  .note[hidden] {
+    display: none;
+  }
+
+  .no-form {
+    grid-column: 6 / span 7;
+  }
+
+  .field {
+    margin-bottom: 1.75rem;
+  }
+
+  label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-family: var(--sans);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+    padding: 0.8rem 0.9rem;
+    border: 1px solid #a9a394;
+    border-radius: 2px;
+    background: var(--paper);
+    font-family: var(--serif);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 9rem;
+  }
+
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--olive);
+    outline-offset: 1px;
+    border-color: var(--olive);
+  }
+
+  .form-note {
+    max-width: 34rem;
+    color: var(--stone-deep);
+  }
+
+  .status {
+    min-height: 1.5em;
+    color: var(--ink);
+  }
+
+  @media (max-width: 60rem) {
+    .top-text,
+    .top-photo,
+    .note-head,
+    .note,
+    .no-form {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

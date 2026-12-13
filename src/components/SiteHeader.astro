@@ -1,0 +1,231 @@
+---
+import { href } from '../lib/site';
+
+interface Props {
+  name: string;
+}
+
+const { name } = Astro.props;
+const links = [
+  { label: 'Writing', path: '/writing/' },
+  { label: 'Life Stories', path: '/life-stories/' },
+  { label: 'Podcasts', path: '/podcasts/' },
+  { label: 'About', path: '/about/' },
+];
+const here = Astro.url.pathname;
+const isCurrent = (path: string) => here.startsWith(href(path));
+---
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="wordmark" href={href('/')} aria-label={`${name}, home`}>{name}</a>
+
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span class="when-closed">Menu</span>
+      <span class="when-open">Close</span>
+    </button>
+
+    <nav id="site-nav" class="nav" aria-label="Main">
+      <ul>
+        {
+          links.map((link) => (
+            <li>
+              <a href={href(link.path)} aria-current={isCurrent(link.path) ? 'page' : undefined}>
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+        <li class="contact">
+          <a href={href('/contact/')} aria-current={isCurrent('/contact/') ? 'page' : undefined}>Contact</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
+  const header = document.querySelector<HTMLElement>('.site-header');
+  if (toggle && header) {
+    const setOpen = (open: boolean) => {
+      header.classList.toggle('is-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+    };
+    toggle.addEventListener('click', () => setOpen(!header.classList.contains('is-open')));
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && header.classList.contains('is-open')) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+  }
+</script>
+
+<style>
+  .site-header {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+    padding-block: clamp(1.1rem, 2.2vw, 1.7rem);
+  }
+
+  .wordmark {
+    font-family: var(--display);
+    font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.005em;
+    color: var(--ink);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .nav ul {
+    display: flex;
+    align-items: center;
+    gap: clamp(1.25rem, 2.6vw, 2.4rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .nav a {
+    position: relative;
+    font-family: var(--sans);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink);
+    text-decoration: none;
+    padding-block: 0.4rem;
+  }
+
+  .nav li:not(.contact) a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--terracotta);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s ease;
+  }
+
+  .nav li:not(.contact) a:hover::after,
+  .nav li:not(.contact) a[aria-current='page']::after {
+    transform: scaleX(1);
+  }
+
+  .nav .contact a {
+    padding: 0.6rem 1.1rem;
+    border: 1px solid var(--olive);
+    border-radius: 2px;
+    color: var(--olive);
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  .nav .contact a:hover,
+  .nav .contact a[aria-current='page'] {
+    background: var(--olive);
+    color: var(--paper);
+  }
+
+  .menu-toggle {
+    display: none;
+    padding: 0.5rem 0;
+    border: 0;
+    background: none;
+    font-family: var(--sans);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .when-open {
+    display: none;
+  }
+
+  @media (max-width: 52rem) {
+    /* Without JavaScript the links simply wrap beneath the name. */
+    .nav {
+      flex-basis: 100%;
+    }
+
+    .nav ul {
+      flex-wrap: wrap;
+      gap: 0.5rem 1.4rem;
+    }
+
+    :global(.js) .menu-toggle {
+      display: block;
+    }
+
+    :global(.js) .nav {
+      display: none;
+      padding-block: 0.75rem 0.5rem;
+    }
+
+    :global(.js) .is-open .nav {
+      display: block;
+    }
+
+    :global(.js) .is-open .when-open {
+      display: inline;
+    }
+
+    :global(.js) .is-open .when-closed {
+      display: none;
+    }
+
+    :global(.js) .nav ul {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0;
+    }
+
+    :global(.js) .nav li {
+      width: 100%;
+      border-top: 1px solid var(--rule);
+    }
+
+    :global(.js) .nav li a {
+      display: block;
+      padding: 1rem 0;
+      font-family: var(--display);
+      font-size: 1.625rem;
+      font-weight: 500;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    :global(.js) .nav li:not(.contact) a::after {
+      display: none;
+    }
+
+    :global(.js) .nav .contact a {
+      border: 0;
+      padding: 1rem 0;
+      color: var(--olive);
+      font-style: italic;
+    }
+
+    :global(.js) .nav .contact a:hover,
+    :global(.js) .nav .contact a[aria-current='page'] {
+      background: none;
+      color: var(--olive);
+    }
+  }
+</style>

@@ -1,0 +1,541 @@
+---
+// One print story, several ways of seeing it.
+// Restored edition: a typographic reconstruction in the spirit of the page.
+// Reading mode: the same text in a single comfortable column.
+// Original clipping: the scan itself, only when cleared for display.
+// The body exists once in the page; the two text views are a change of layout.
+import type { Story } from '../lib/policy';
+import { genreLabel } from '../lib/labels';
+import { href, publishedLabel } from '../lib/site';
+
+interface Props {
+  story: Story;
+  topicTitles: Record<string, string>;
+}
+
+const { story, topicTitles } = Astro.props;
+const when = publishedLabel(story);
+const readable = story.canRead;
+const isMagazine = story.medium === 'magazine';
+const facts = [
+  ['Publication', story.publication],
+  ['Published', when],
+  ['Section', story.kicker],
+  ['Original byline', story.originalByline],
+  ['Form', genreLabel(story)],
+  ['Subject', story.topics.map((slug) => topicTitles[slug]).filter(Boolean).join(', ')],
+].filter(([, value]) => Boolean(value)) as [string, string][];
+---
+
+<article class:list={['edition', `edition--${story.medium}`, `layout--${story.layout}`]} data-edition data-view="edition">
+  <div class="wrap">
+    <p class="provenance meta">
+      <span>From the print archive</span>
+      <b>{story.publication}</b>
+      {when && <span>{when}</span>}
+    </p>
+
+    {
+      readable && (
+        <div class="views" role="group" aria-label="How to read this piece" data-views hidden>
+          <button type="button" data-view-button="edition" aria-pressed="true">
+            Restored edition
+          </button>
+          <button type="button" data-view-button="reading" aria-pressed="false">
+            Reading mode
+          </button>
+          {story.scan && <a href="#clipping">Original clipping</a>}
+        </div>
+      )
+    }
+
+    <header class="head">
+      <div class="heads">
+        <p class="slug">
+          <span class="kicker">{story.kicker || genreLabel(story)}</span>
+          {story.subject && <span class="subject">{story.subject}</span>}
+        </p>
+        <h1 class="headline">{story.title}</h1>
+        {story.deck && <p class="deck">{story.deck}</p>}
+        {story.originalByline && <p class="byline">{story.originalByline}</p>}
+      </div>
+
+      {
+        story.cover && (
+          <figure class="photo plate">
+            <img src={href(story.cover)} alt={story.coverAlt ?? ''} loading="lazy" decoding="async" />
+            {story.coverCredit && <figcaption>{story.coverCredit}</figcaption>}
+          </figure>
+        )
+      }
+
+      {
+        story.pullQuote && (
+          <aside class="pull" aria-label="Pull quote">
+            <p>{story.pullQuote}</p>
+          </aside>
+        )
+      }
+    </header>
+
+    {
+      readable ? (
+        <>
+          <div class="body">
+            <slot />
+          </div>
+          <p class="note meta">
+            Digital reconstruction of the original print article. First published in {story.publication}
+            {when && `, ${when}`}
+            {story.originalByline && `, under the byline ${story.originalByline}`}. The words are as printed. The layout is
+            a modern reading of the page, not a facsimile.
+          </p>
+        </>
+      ) : (
+        <div class="about">
+          <div class="about-text">
+            <h2 class="label">About this piece</h2>
+            <p class="lede">{story.description}</p>
+            {story.url && (
+              <p>
+                <a class="button" href={story.url} rel="noopener noreferrer">
+                  Read at {story.publication} <span aria-hidden="true">↗</span>
+                </a>
+              </p>
+            )}
+            <p class="meta archive-note">
+              This piece belongs to my print archive. Its headline, {story.deck ? 'standfirst ' : ''}and a short description
+              are shown here. The article itself remains with the publication that first printed it.
+            </p>
+          </div>
+          <dl class="facts">
+            {facts.map(([term, value]) => (
+              <div>
+                <dt>{term}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )
+    }
+
+    {
+      story.scan && (
+        <figure id="clipping" class="clipping">
+          <h2 class="label">The original clipping</h2>
+          <a href={href(story.scan)}>
+            <img src={href(story.scan)} alt={story.scanAlt ?? `Scan of the original ${story.publication} clipping: ${story.title}`} loading="lazy" decoding="async" />
+          </a>
+          <figcaption class="meta">The historical source, as printed. Select the image to view it at full size.</figcaption>
+        </figure>
+      )
+    }
+  </div>
+</article>
+
+<script>
+  const edition = document.querySelector<HTMLElement>('[data-edition]');
+  const views = document.querySelector<HTMLElement>('[data-views]');
+  if (edition && views) {
+    views.hidden = false;
+    const buttons = Array.from(views.querySelectorAll<HTMLButtonElement>('[data-view-button]'));
+    const setView = (view: string, remember = true) => {
+      edition.dataset.view = view;
+      for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.viewButton === view));
+      if (remember) {
+        const params = new URLSearchParams(location.search);
+        if (view === 'edition') params.delete('view');
+        else params.set('view', view);
+        const query = params.toString();
+        history.replaceState(null, '', (query ? `?${query}` : location.pathname) + location.hash);
+      }
+    };
+    for (const button of buttons) button.addEventListener('click', () => setView(button.dataset.viewButton ?? 'edition'));
+    const wanted = new URLSearchParams(location.search).get('view');
+    // Small screens start in reading mode. A link that names a view is honoured.
+    if (wanted === 'reading' || (!wanted && window.matchMedia('(max-width: 48rem)').matches)) setView('reading', false);
+  }
+</script>
+
+<style>
+  .edition {
+    padding-block: clamp(2rem, 4vw, 3.5rem) var(--section);
+  }
+
+  .provenance {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1.5rem;
+    margin: 0;
+    padding-block: 0.8rem;
+    border-top: 2px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  .provenance span:last-child:not(:first-child) {
+    margin-left: auto;
+  }
+
+  .views {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+    margin-top: 1.25rem;
+    font-family: var(--sans);
+    font-size: 0.8125rem;
+  }
+
+  .views[hidden] {
+    display: none;
+  }
+
+  .views button,
+  .views a {
+    padding: 0.25rem 0;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    background: none;
+    font: inherit;
+    letter-spacing: 0.04em;
+    color: var(--stone);
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .views button[aria-pressed='true'] {
+    color: var(--ink);
+    border-bottom-color: var(--terracotta);
+  }
+
+  .views button:hover,
+  .views a:hover {
+    color: var(--ink);
+  }
+
+  /* Head: headline region beside the plate or pull quote, as on the page */
+  .head {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gap);
+    row-gap: 2rem;
+    align-items: start;
+    margin-top: clamp(2rem, 4vw, 3.25rem);
+  }
+
+  .heads {
+    grid-column: 1 / span 7;
+  }
+
+  .plate,
+  .pull {
+    grid-column: 9 / span 4;
+  }
+
+  .plate + .pull {
+    grid-column: 9 / span 4;
+  }
+
+  .slug {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    margin: 0 0 1.5rem;
+    padding-left: 0.85rem;
+    border-left: 5px solid var(--terracotta);
+    font-family: var(--sans);
+    line-height: 1.25;
+  }
+
+  .kicker {
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--olive);
+  }
+
+  .subject {
+    font-size: 0.9375rem;
+  }
+
+  .headline {
+    font-family: var(--serif);
+    font-size: clamp(2.25rem, 1.5rem + 3.4vw, 4rem);
+    font-weight: 700;
+    line-height: 1.04;
+    letter-spacing: -0.022em;
+  }
+
+  .edition--magazine .headline {
+    font-family: var(--display);
+    font-size: clamp(2.75rem, 1.6rem + 5vw, 5.25rem);
+    font-weight: 500;
+    line-height: 0.98;
+    letter-spacing: -0.015em;
+  }
+
+  .deck {
+    max-width: 30rem;
+    margin: 1.5rem 0 0;
+    font-family: var(--display);
+    font-size: clamp(1.4rem, 1.2rem + 0.9vw, 1.875rem);
+    font-style: italic;
+    line-height: 1.25;
+    color: #3b3e36;
+  }
+
+  .byline {
+    display: inline-block;
+    margin: 1.75rem 0 0;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--ink);
+    font-family: var(--serif);
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+
+  .pull {
+    margin: 0.4rem 0 0;
+    padding-block: 1.1rem;
+    border-top: 3px solid var(--terracotta);
+    border-bottom: 3px solid var(--terracotta);
+  }
+
+  .pull p {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+    font-weight: 600;
+    line-height: 1.32;
+    letter-spacing: -0.005em;
+  }
+
+  .edition--magazine .pull {
+    border: 0;
+    padding: 0 0 0 1.4rem;
+    border-left: 2px solid var(--terracotta);
+  }
+
+  .edition--magazine .pull p {
+    font-family: var(--display);
+    font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.22;
+  }
+
+  /* Body: columns in the restored edition */
+  .body {
+    margin-top: clamp(2rem, 4vw, 3rem);
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--rule-deep);
+    columns: 3;
+    column-gap: 2.25rem;
+    column-rule: 1px solid var(--rule);
+    font-size: 1.03rem;
+    line-height: 1.58;
+    hyphens: auto;
+  }
+
+  .edition--magazine .body,
+  .layout--interview .body {
+    columns: 2;
+    column-gap: 3rem;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+  }
+
+  .body :global(p) {
+    margin: 0;
+    text-indent: 1.2em;
+    orphans: 3;
+    widows: 3;
+  }
+
+  .body :global(p:first-of-type),
+  .body :global(h2 + p),
+  .body :global(h3 + p) {
+    text-indent: 0;
+  }
+
+  .edition--newspaper .body :global(p:first-of-type)::first-line {
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.04em;
+  }
+
+  .body :global(h2),
+  .body :global(h3) {
+    margin: 1.3em 0 0.3em;
+    font-family: var(--sans);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: 0;
+    break-after: avoid;
+  }
+
+  .body :global(blockquote),
+  .body :global(figure),
+  .body :global(ul),
+  .body :global(ol) {
+    break-inside: avoid;
+    margin: 1em 0;
+  }
+
+  .body :global(strong) {
+    font-family: var(--sans);
+    font-size: 0.92em;
+    font-weight: 600;
+  }
+
+  /* Reading mode: one quiet column */
+  [data-view='reading'] .head {
+    display: block;
+    max-width: 44rem;
+    margin-inline: auto;
+  }
+
+  [data-view='reading'] .pull,
+  [data-view='reading'] .plate {
+    margin-top: 2.25rem;
+  }
+
+  [data-view='reading'] .body {
+    max-width: 40rem;
+    margin-inline: auto;
+    columns: auto;
+    font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.25rem);
+    line-height: 1.72;
+    hyphens: manual;
+  }
+
+  [data-view='reading'] .body :global(p) {
+    text-indent: 0;
+  }
+
+  [data-view='reading'] .body :global(p + p) {
+    margin-top: 1.15em;
+  }
+
+  [data-view='reading'] .body :global(h2),
+  [data-view='reading'] .body :global(h3) {
+    margin-top: 2em;
+    font-family: var(--display);
+    font-size: 1.45em;
+  }
+
+  [data-view='reading'] .note {
+    max-width: 40rem;
+    margin-inline: auto;
+  }
+
+  .note {
+    margin: 2.5rem 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--rule-deep);
+    max-width: 46rem;
+  }
+
+  /* When only the description may be shown */
+  .about {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gap);
+    row-gap: 2.5rem;
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    padding-top: 2rem;
+    border-top: 1px solid var(--rule-deep);
+  }
+
+  .about-text {
+    grid-column: 1 / span 7;
+  }
+
+  .about-text .lede {
+    max-width: 36rem;
+  }
+
+  .archive-note {
+    max-width: 34rem;
+    margin-top: 2rem;
+  }
+
+  .facts {
+    grid-column: 9 / span 4;
+    margin: 0;
+  }
+
+  .facts div {
+    padding-block: 0.8rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .facts div:last-child {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .facts dt {
+    font-family: var(--sans);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--stone);
+  }
+
+  .facts dd {
+    margin: 0.2rem 0 0;
+    font-size: 1.0625rem;
+    line-height: 1.4;
+  }
+
+  .clipping {
+    margin: clamp(3rem, 6vw, 5rem) 0 0;
+    padding-top: 2rem;
+    border-top: 1px solid var(--rule-deep);
+  }
+
+  .clipping img {
+    width: 100%;
+    max-width: 60rem;
+    border: 1px solid var(--rule);
+  }
+
+  .clipping figcaption {
+    margin-top: 0.75rem;
+  }
+
+  @media (max-width: 64rem) {
+    .body {
+      columns: 2;
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .heads,
+    .plate,
+    .pull,
+    .plate + .pull,
+    .about-text,
+    .facts {
+      grid-column: 1 / -1;
+    }
+
+    .body,
+    .edition--magazine .body,
+    .layout--interview .body {
+      columns: auto;
+      hyphens: manual;
+    }
+
+    .provenance span:last-child:not(:first-child) {
+      margin-left: 0;
+    }
+  }
+</style>

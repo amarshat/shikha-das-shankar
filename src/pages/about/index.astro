@@ -1,0 +1,236 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Closing from '../../components/Closing.astro';
+import { getPage } from '../../lib/catalogue';
+import { absolute, emphasis, href } from '../../lib/site';
+
+const site = (await getPage('site')).data;
+const entry = await getPage('about');
+const page = entry.data;
+const { Content } = await render(entry);
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  mainEntity: {
+    '@type': 'Person',
+    name: site.name,
+    jobTitle: 'Journalist and writer',
+    url: absolute('/'),
+    image: page.portrait ? absolute(page.portrait) : undefined,
+    sameAs: site.social.map((item) => item.url),
+  },
+};
+---
+
+<BaseLayout title="About" description={site.description} image={page.portrait} jsonLd={person}>
+  <section class="top">
+    <div class="wrap grid">
+      <div class="top-text">
+        <p class="label label--rule">{page.label}</p>
+        <h1 class="display-1" set:html={emphasis(page.heading)} />
+      </div>
+      {
+        page.portrait && (
+          <figure class="photo top-photo">
+            <img src={href(page.portrait)} alt={page.portraitAlt ?? ''} width="1200" height="1548" />
+          </figure>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="story">
+    <div class="wrap grid">
+      <div class="prose prose--dropcap body">
+        <Content />
+      </div>
+
+      <aside class="side" aria-label="In brief">
+        {
+          page.details.length > 0 && (
+            <dl class="details">
+              {page.details.map((detail) => (
+                <div>
+                  <dt>{detail.label}</dt>
+                  <dd>{detail.text}</dd>
+                </div>
+              ))}
+            </dl>
+          )
+        }
+        <ul class="elsewhere meta">
+          {
+            site.social.map((item) => (
+              <li>
+                <a href={item.url} rel="me noopener noreferrer">
+                  {item.label} <span aria-hidden="true">↗</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  {
+    (page.pullQuote || page.secondPortrait) && (
+      <section class="section interlude">
+        <div class="wrap grid">
+          {page.secondPortrait && (
+            <figure class="photo interlude-photo reveal">
+              <img src={href(page.secondPortrait)} alt={page.secondPortraitAlt ?? ''} width="1800" height="1200" loading="lazy" decoding="async" />
+            </figure>
+          )}
+          {page.pullQuote && (
+            <blockquote class="interlude-quote reveal">
+              <p>{page.pullQuote}</p>
+            </blockquote>
+          )}
+        </div>
+      </section>
+    )
+  }
+
+  <Closing heading={page.closingHeading ?? 'Have a story to share?'} cta={page.closingCta ?? 'Get in touch'} />
+</BaseLayout>
+
+<style>
+  .top {
+    padding-block: clamp(3rem, 7vw, 6rem) clamp(2.5rem, 5vw, 4.5rem);
+  }
+
+  .top .grid {
+    align-items: end;
+    row-gap: 2.5rem;
+  }
+
+  .top-text {
+    grid-column: 1 / span 7;
+  }
+
+  .top h1 :global(em) {
+    color: var(--olive);
+  }
+
+  .top-photo {
+    grid-column: 9 / span 4;
+  }
+
+  .top-photo img {
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 50% 20%;
+  }
+
+  .story {
+    padding-bottom: var(--section);
+  }
+
+  .story .grid {
+    row-gap: 3rem;
+  }
+
+  .body {
+    grid-column: 1 / span 7;
+  }
+
+  .side {
+    grid-column: 9 / span 4;
+    align-self: start;
+    position: sticky;
+    top: 2rem;
+  }
+
+  .details {
+    margin: 0;
+  }
+
+  .details div {
+    padding-block: 0.9rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .details dt {
+    font-family: var(--sans);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--terracotta-ink);
+  }
+
+  .details dd {
+    margin: 0.25rem 0 0;
+    font-size: 1.0625rem;
+    line-height: 1.45;
+  }
+
+  .elsewhere {
+    display: flex;
+    gap: 1.5rem;
+    margin: 0;
+    padding: 1.1rem 0 0;
+    border-top: 1px solid var(--rule);
+    list-style: none;
+  }
+
+  .elsewhere a {
+    color: var(--olive);
+    text-decoration: none;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+
+  .elsewhere a:hover {
+    color: var(--ink);
+  }
+
+  .interlude {
+    background: var(--parchment);
+  }
+
+  .interlude .grid {
+    align-items: center;
+    row-gap: 2.5rem;
+  }
+
+  .interlude-photo {
+    grid-column: 1 / span 6;
+  }
+
+  .interlude-quote {
+    grid-column: 8 / span 5;
+    margin: 0;
+  }
+
+  .interlude-quote p {
+    margin: 0;
+    font-family: var(--display);
+    font-size: clamp(1.875rem, 1.3rem + 2.6vw, 3.25rem);
+    font-style: italic;
+    line-height: 1.1;
+    color: var(--olive);
+  }
+
+  @media (max-width: 60rem) {
+    .top-text,
+    .body,
+    .side,
+    .interlude-photo,
+    .interlude-quote {
+      grid-column: 1 / -1;
+    }
+
+    .top-photo {
+      grid-column: 1 / -1;
+      max-width: 22rem;
+    }
+
+    .side {
+      position: static;
+    }
+  }
+</style>

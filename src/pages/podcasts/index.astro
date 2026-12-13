@@ -1,0 +1,250 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Closing from '../../components/Closing.astro';
+import { getEpisodes, getPage } from '../../lib/catalogue';
+import { absolute, emphasis, formatDate, isoDate } from '../../lib/site';
+
+const site = (await getPage('site')).data;
+const page = (await getPage('writing')).data;
+const home = (await getPage('home')).data;
+const episodes = await getEpisodes();
+
+/** The YouTube video id, if this is a YouTube link. Anything else is simply linked. */
+function youtubeId(url: string): string | undefined {
+  try {
+    const parsed = new URL(url);
+    const host = parsed.hostname.replace(/^www\./, '');
+    const id = host === 'youtu.be' ? parsed.pathname.slice(1) : host.endsWith('youtube.com') ? parsed.searchParams.get('v') ?? undefined : undefined;
+    return id && /^[\w-]{6,20}$/.test(id) ? id : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+const jsonLd = episodes.map((episode) => ({
+  '@context': 'https://schema.org',
+  '@type': 'PodcastEpisode',
+  name: episode.data.title,
+  description: episode.data.description,
+  url: episode.data.url,
+  datePublished: episode.data.date ? isoDate(episode.data.date) : undefined,
+  partOfSeries: { '@type': 'PodcastSeries', name: episode.data.series },
+  mainEntityOfPage: absolute('/podcasts/'),
+}));
+---
+
+<BaseLayout title="Podcasts" description={page.podcastsIntro} jsonLd={jsonLd}>
+  <section class="intro">
+    <div class="wrap">
+      <p class="label label--rule">{page.podcastsLabel}</p>
+      <h1 class="display-2 intro-heading" set:html={emphasis(page.podcastsHeading)} />
+      <p class="lede measure">{page.podcastsIntro}</p>
+    </div>
+  </section>
+
+  <section class="episodes" aria-label="Episodes">
+    <div class="wrap">
+      {
+        episodes.map((episode) => {
+          const id = youtubeId(episode.data.url);
+          return (
+            <article class="episode grid">
+              <div class="episode-text">
+                <p class="meta series">
+                  <b>{episode.data.series}</b>
+                  {episode.data.seriesTagline && <span>{episode.data.seriesTagline}</span>}
+                </p>
+                <h2 class="display-2">{episode.data.title}</h2>
+                <p class="description">{episode.data.description}</p>
+                <p class="meta facts">
+                  {episode.data.role && <span>{episode.data.role}</span>}
+                  {episode.data.date && <time datetime={isoDate(episode.data.date)}>{formatDate(episode.data.date)}</time>}
+                </p>
+                <p>
+                  <a class="arrow-link" href={episode.data.url} rel="noopener noreferrer">
+                    {id ? 'Watch on YouTube' : 'Listen to the episode'} <span aria-hidden="true">↗</span>
+                  </a>
+                </p>
+              </div>
+
+              {id && (
+                <div class="player" data-player data-video={id} data-title={episode.data.title}>
+                  <button type="button" class="play">
+                    <span class="play-icon" aria-hidden="true" />
+                    <span class="play-label">Play the episode here</span>
+                    <span class="play-note">Loads the video from YouTube</span>
+                  </button>
+                </div>
+              )}
+            </article>
+          );
+        })
+      }
+    </div>
+  </section>
+
+  <Closing heading="An idea for the podcast?" text="A guest we should speak to, a subject we have not touched. Tell me." cta={home.closingCta} />
+</BaseLayout>
+
+<script>
+  // Nothing is requested from YouTube until the listener asks to play.
+  for (const player of document.querySelectorAll<HTMLElement>('[data-player]')) {
+    const button = player.querySelector('button');
+    button?.addEventListener('click', () => {
+      const frame = document.createElement('iframe');
+      frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(player.dataset.video ?? '')}?autoplay=1&rel=0`;
+      frame.title = player.dataset.title ?? 'Podcast episode';
+      frame.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture';
+      frame.allowFullscreen = true;
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      player.replaceChildren(frame);
+    });
+  }
+</script>
+
+<style>
+  .intro {
+    padding-block: clamp(3rem, 7vw, 6rem) clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .intro-heading {
+    max-width: 16em;
+    font-size: clamp(2.25rem, 1.5rem + 3.6vw, 4.25rem);
+    line-height: 1.04;
+  }
+
+  .intro-heading :global(em) {
+    color: var(--olive);
+  }
+
+  .intro .lede {
+    margin: 2rem 0 0;
+  }
+
+  .episodes {
+    padding-bottom: var(--section);
+  }
+
+  .episode {
+    align-items: center;
+    row-gap: 2.5rem;
+    padding-block: clamp(2.5rem, 5vw, 4rem);
+    border-top: 2px solid var(--ink);
+  }
+
+  .episode + .episode {
+    border-top: 1px solid var(--rule-deep);
+  }
+
+  .episode-text {
+    grid-column: 1 / span 6;
+  }
+
+  .series {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    margin: 0 0 1.25rem;
+  }
+
+  .series b {
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--terracotta-ink);
+  }
+
+  .description {
+    margin: 1.5rem 0 0;
+  }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    margin: 1.25rem 0 1.5rem;
+  }
+
+  .player {
+    grid-column: 8 / span 5;
+    aspect-ratio: 16 / 9;
+    background: var(--olive);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .player :global(iframe) {
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .play {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    width: 100%;
+    height: 100%;
+    padding: 1.5rem;
+    border: 0;
+    background: none;
+    color: var(--paper);
+    cursor: pointer;
+    transition: background-color 0.25s ease;
+  }
+
+  .play:hover {
+    background: var(--olive-deep);
+  }
+
+  .play:focus-visible {
+    outline: 2px solid var(--paper);
+    outline-offset: -6px;
+  }
+
+  .play-icon {
+    width: 4rem;
+    height: 4rem;
+    margin-bottom: 0.5rem;
+    border: 1px solid var(--paper);
+    border-radius: 50%;
+    background:
+      linear-gradient(var(--paper), var(--paper)) no-repeat center / 0 0,
+      transparent;
+    position: relative;
+  }
+
+  .play-icon::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 54%;
+    transform: translate(-50%, -50%);
+    border-style: solid;
+    border-width: 0.6rem 0 0.6rem 1rem;
+    border-color: transparent transparent transparent var(--paper);
+  }
+
+  .play-label {
+    font-family: var(--display);
+    font-size: 1.625rem;
+    font-style: italic;
+    line-height: 1.1;
+  }
+
+  .play-note {
+    font-family: var(--sans);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    color: #cfd3c4;
+  }
+
+  @media (max-width: 60rem) {
+    .episode-text,
+    .player {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

@@ -1,0 +1,145 @@
+---
+import { href } from '../lib/site';
+
+interface Props {
+  site: {
+    name: string;
+    designation: string;
+    location: string;
+    email: string;
+    social: { label: string; url: string }[];
+    footerLine?: string;
+    rightsNote?: string;
+  };
+}
+
+const { site } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <p class="name">{site.name}</p>
+        <p class="meta">{site.designation}</p>
+        <p class="meta">{site.location}</p>
+      </div>
+
+      <nav aria-label="Footer">
+        <ul>
+          <li><a href={href('/writing/')}>Writing</a></li>
+          <li><a href={href('/life-stories/')}>Life Stories</a></li>
+          <li><a href={href('/podcasts/')}>Podcasts</a></li>
+          <li><a href={href('/about/')}>About</a></li>
+          <li><a href={href('/contact/')}>Contact</a></li>
+        </ul>
+      </nav>
+
+      <ul class="reach">
+        <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+        {
+          site.social.map((item) => (
+            <li>
+              <a href={item.url} rel="me noopener noreferrer">
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    {site.footerLine && <p class="line">{site.footerLine}</p>}
+
+    <div class="bottom meta">
+      <p>© {year} {site.name}</p>
+      {site.rightsNote && <p class="rights">{site.rightsNote}</p>}
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--rule);
+    padding-block: clamp(3rem, 6vw, 5rem) 2.5rem;
+  }
+
+  .top {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 2.5rem var(--gap);
+  }
+
+  .name {
+    margin: 0 0 0.5rem;
+    font-family: var(--display);
+    font-size: 1.625rem;
+    font-weight: 500;
+    line-height: 1.1;
+  }
+
+  .top .meta {
+    margin: 0;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li + li {
+    margin-top: 0.45rem;
+  }
+
+  .top a {
+    font-family: var(--sans);
+    font-size: 0.875rem;
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.2s ease;
+  }
+
+  .top a:hover {
+    border-bottom-color: var(--terracotta);
+  }
+
+  .line {
+    margin: clamp(3rem, 6vw, 4.5rem) 0 0;
+    font-family: var(--display);
+    font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem);
+    font-style: italic;
+    line-height: 1.2;
+    color: var(--olive);
+  }
+
+  .bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 3rem;
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .bottom p {
+    margin: 0;
+  }
+
+  .rights {
+    max-width: 38rem;
+  }
+
+  @media (max-width: 46rem) {
+    .top {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .top > div:first-child {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

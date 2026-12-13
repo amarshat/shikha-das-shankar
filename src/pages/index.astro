@@ -1,0 +1,677 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Closing from '../components/Closing.astro';
+import ClippingCard from '../components/ClippingCard.astro';
+import { getEpisodes, getFeatured, getPage, getStories } from '../lib/catalogue';
+import { genreLabel, sourceLine, storyPath } from '../lib/labels';
+import { absolute, emphasis, href } from '../lib/site';
+
+const site = (await getPage('site')).data;
+const home = (await getPage('home')).data;
+const stories = await getStories();
+const featured = await getFeatured();
+
+// The author's featured picks lead. Print pieces have their own section below.
+const picks = featured.filter((story) => story.medium === 'digital' || story.medium === 'journal');
+const [lead, ...rest] = picks.length ? picks : stories.filter((story) => story.medium !== 'newspaper' && story.medium !== 'magazine');
+const secondary = rest.slice(0, 2);
+
+const printFeatured = featured.filter((story) => story.medium === 'newspaper' || story.medium === 'magazine');
+const print = (printFeatured.length ? printFeatured : stories.filter((s) => s.medium === 'newspaper' || s.medium === 'magazine')).slice(0, 3);
+
+const topicTitles = Object.fromEntries(site.topics.map((topic) => [topic.slug, topic.title]));
+const topics = site.topics
+  .map((topic) => ({ ...topic, count: stories.filter((story) => story.topics.includes(topic.slug)).length }))
+  .filter((topic) => topic.count > 0);
+
+const life = (await getPage('lifeStories')).data;
+const episodes = await getEpisodes();
+const episode = episodes.find((item) => item.data.featured) ?? episodes[0];
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  jobTitle: 'Journalist and writer',
+  description: site.description,
+  url: absolute('/'),
+  image: site.shareImage ? absolute(site.shareImage) : undefined,
+  address: { '@type': 'PostalAddress', addressLocality: 'Atlanta', addressRegion: 'GA', addressCountry: 'US' },
+  sameAs: site.social.map((item) => item.url),
+};
+const website = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: absolute('/') };
+---
+
+<BaseLayout jsonLd={[person, website]}>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="wrap grid">
+      <div class="hero-text">
+        <p class="label label--rule">{site.designation}</p>
+        <h1 class="display-1" set:html={emphasis(home.headline)} />
+        <p class="lede hero-intro">
+          <span class="iam">I'm {site.name}.</span>
+          {home.intro}
+        </p>
+        <p class="actions">
+          <a class="button" href={href('/writing/')}>{home.primaryCta} <span aria-hidden="true">→</span></a>
+          <a class="button button--ghost" href={href('/life-stories/')}>{home.secondaryCta}</a>
+        </p>
+      </div>
+
+      {
+        home.portrait && (
+          <figure class="photo hero-photo">
+            <div class="frame">
+              <img src={href(home.portrait)} alt={home.portraitAlt ?? ''} width="1400" height="1647" fetchpriority="high" />
+            </div>
+            {home.portraitCaption && <figcaption>{home.portraitCaption}</figcaption>}
+          </figure>
+        )
+      }
+    </div>
+  </section>
+
+  <!-- Featured stories -->
+  {
+    lead && (
+      <section class="section rule-top" aria-labelledby="stories-heading">
+        <div class="wrap">
+          <header class="grid section-head reveal">
+            <div class="head-main">
+              <p class="label">{home.storiesLabel}</p>
+              <h2 id="stories-heading" class="display-2" set:html={emphasis(home.storiesHeading)} />
+            </div>
+            <p class="head-side muted">{home.storiesIntro}</p>
+          </header>
+
+          <div class="grid features">
+            <article class="lead reveal">
+              <p class="kicker">
+                {genreLabel(lead)}
+                {lead.topics[0] && ` · ${topicTitles[lead.topics[0]]}`}
+              </p>
+              <h3 class="lead-title">
+                <a href={href(storyPath(lead))}>{lead.title}</a>
+              </h3>
+              {lead.firstLine && (
+                <blockquote class="first-line">
+                  <p>{lead.firstLine}</p>
+                  <footer class="meta">The opening line</footer>
+                </blockquote>
+              )}
+              <p class="lead-summary">{lead.description}</p>
+              <p class="meta">{sourceLine(lead)}</p>
+              <p class="more-inline">
+                <a class="arrow-link" href={href(storyPath(lead))}>
+                  About this story <span aria-hidden="true">→</span>
+                  <span class="visually-hidden">: {lead.title}</span>
+                </a>
+              </p>
+            </article>
+
+            <div class="seconds">
+              {secondary.map((story) => (
+                <article class="second reveal">
+                  <p class="kicker">
+                    {genreLabel(story)}
+                    {story.topics[0] && ` · ${topicTitles[story.topics[0]]}`}
+                  </p>
+                  <h3 class="second-title">
+                    <a href={href(storyPath(story))}>{story.title}</a>
+                  </h3>
+                  <p class="second-summary">{story.description}</p>
+                  <p class="meta">{sourceLine(story)}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+
+          <p class="more reveal">
+            <a class="arrow-link" href={href('/writing/')}>
+              View selected writing <span aria-hidden="true">→</span>
+            </a>
+          </p>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- What I write about -->
+  {
+    topics.length > 0 && (
+      <section class="section rule-top" aria-labelledby="topics-heading">
+        <div class="wrap">
+          <header class="section-head reveal">
+            <p class="label">{home.topicsLabel}</p>
+            <h2 id="topics-heading" class="display-2 topics-heading" set:html={emphasis(home.topicsHeading)} />
+          </header>
+          <ol class="topics">
+            {topics.map((topic, index) => (
+              <li class="topic reveal">
+                <span class="num" aria-hidden="true">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <div>
+                  <h3 class="display-3">
+                    <a href={href(`/writing/?topic=${topic.slug}`)}>{topic.title}</a>
+                  </h3>
+                  <p>{topic.description}</p>
+                  <p class="meta">
+                    {topic.count} {topic.count === 1 ? 'piece' : 'pieces'}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- From the archives -->
+  {
+    print.length > 0 && (
+      <section class="section section--parchment" aria-labelledby="archive-heading">
+        <div class="wrap">
+          <header class="grid section-head reveal">
+            <div class="head-main">
+              <p class="label">{home.archiveLabel}</p>
+              <h2 id="archive-heading" class="display-2" set:html={emphasis(home.archiveHeading)} />
+            </div>
+            <p class="head-side muted">{home.archiveIntro}</p>
+          </header>
+          <div class="clips">
+            {print.map((story) => (
+              <div class="reveal">
+                <ClippingCard story={story} />
+              </div>
+            ))}
+          </div>
+          <p class="more reveal">
+            <a class="arrow-link" href={href('/writing/?medium=print')}>
+              Browse the print archive <span aria-hidden="true">→</span>
+            </a>
+          </p>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- The writer behind the words -->
+  <section class="section" aria-labelledby="about-heading">
+    <div class="wrap grid about">
+      {
+        home.aboutPortrait && (
+          <figure class="photo about-photo reveal">
+            <img src={href(home.aboutPortrait)} alt={home.aboutPortraitAlt ?? ''} width="1800" height="1200" loading="lazy" decoding="async" />
+          </figure>
+        )
+      }
+      <div class="about-text reveal">
+        <p class="label">{home.aboutLabel}</p>
+        <h2 id="about-heading" class="about-quote">{home.aboutQuote}</h2>
+        <p>{home.aboutText}</p>
+        <p class="more-inline">
+          <a class="arrow-link" href={href('/about/')}>
+            A little more about me <span aria-hidden="true">→</span>
+          </a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Life stories -->
+  <section class="section life" aria-labelledby="life-heading">
+    <div class="wrap grid">
+      <div class="life-head reveal">
+        <p class="label">{home.lifeLabel}</p>
+        <h2 id="life-heading" class="display-1" set:html={emphasis(home.lifeHeading)} />
+        <p class="lede">{home.lifeText}</p>
+        <p class="life-action">
+          <a class="button" href={href('/life-stories/')}>{home.lifeCta} <span aria-hidden="true">→</span></a>
+        </p>
+      </div>
+      <ul class="life-list reveal">
+        {
+          life.offerings.map((offering) => (
+            <li>
+              <h3 class="display-3">{offering.title}</h3>
+              <p>{offering.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- In conversation -->
+  {
+    episode && (
+      <section class="section" aria-labelledby="podcast-heading">
+        <div class="wrap grid podcast">
+          <div class="podcast-head reveal">
+            <p class="label">{home.podcastLabel}</p>
+            <h2 id="podcast-heading" class="display-3 podcast-quote">{home.podcastHeading}</h2>
+          </div>
+          <article class="episode reveal">
+            <p class="meta">
+              <b>{episode.data.series}</b>
+              {episode.data.seriesTagline && ` · ${episode.data.seriesTagline}`}
+            </p>
+            <h3 class="display-2 episode-title">
+              <a href={href('/podcasts/')}>{episode.data.title}</a>
+            </h3>
+            <p>{episode.data.description}</p>
+            <p class="more-inline">
+              <a class="arrow-link" href={href('/podcasts/')}>
+                Listen in <span aria-hidden="true">→</span>
+              </a>
+            </p>
+          </article>
+        </div>
+      </section>
+    )
+  }
+
+  <Closing heading={home.closingHeading} text={home.closingText} cta={home.closingCta} note={home.closingNote} />
+</BaseLayout>
+
+<style>
+  /* Hero */
+  .hero {
+    padding-block: clamp(3rem, 7vw, 6.5rem) clamp(3.5rem, 8vw, 7rem);
+  }
+
+  .hero .grid {
+    align-items: center;
+    row-gap: 3rem;
+  }
+
+  .hero-text {
+    grid-column: 1 / span 7;
+  }
+
+  .hero h1 {
+    max-width: 9.5em;
+  }
+
+  .hero h1 :global(em) {
+    color: var(--olive);
+  }
+
+  .hero-intro {
+    max-width: 31rem;
+    margin: 2rem 0 0;
+  }
+
+  .iam {
+    font-family: var(--display);
+    font-size: 1.18em;
+    font-style: italic;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+    margin: 2.5rem 0 0;
+  }
+
+  .hero-photo {
+    grid-column: 8 / span 5;
+    padding-right: 1.1rem;
+  }
+
+  .frame {
+    position: relative;
+  }
+
+  .frame::before {
+    content: '';
+    position: absolute;
+    inset: 1.1rem -1.1rem -1.1rem 1.1rem;
+    border: 1px solid var(--terracotta);
+    opacity: 0.75;
+  }
+
+  .frame img {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 50% 30%;
+  }
+
+  .hero-photo figcaption {
+    margin-top: 1.9rem;
+  }
+
+  /* Section heads */
+  .section-head {
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+    align-items: end;
+    row-gap: 1.25rem;
+  }
+
+  .head-main {
+    grid-column: 1 / span 7;
+  }
+
+  .head-side {
+    grid-column: 9 / span 4;
+    margin: 0;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+
+  .kicker {
+    margin: 0 0 0.9rem;
+    font-family: var(--sans);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--terracotta-ink);
+  }
+
+  /* Featured stories */
+  .features {
+    row-gap: 3rem;
+  }
+
+  .lead {
+    grid-column: 1 / span 7;
+    padding-top: 1.75rem;
+    border-top: 2px solid var(--ink);
+  }
+
+  .lead-title {
+    font-size: clamp(2.25rem, 1.5rem + 3.2vw, 3.875rem);
+    line-height: 1.02;
+    letter-spacing: -0.012em;
+  }
+
+  .lead-title a,
+  .second-title a,
+  .topic h3 a,
+  .episode-title a {
+    color: var(--ink);
+    text-decoration: none;
+    transition: color 0.25s ease;
+  }
+
+  .lead-title a:hover,
+  .second-title a:hover,
+  .topic h3 a:hover,
+  .episode-title a:hover {
+    color: var(--olive);
+  }
+
+  .first-line {
+    margin: 2rem 0;
+    padding-left: 1.4rem;
+    border-left: 2px solid var(--terracotta);
+  }
+
+  .first-line p {
+    margin: 0;
+    font-family: var(--display);
+    font-size: clamp(1.5rem, 1.25rem + 1.1vw, 2rem);
+    font-style: italic;
+    line-height: 1.25;
+  }
+
+  .first-line footer {
+    margin-top: 0.6rem;
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .lead-summary {
+    max-width: 36rem;
+  }
+
+  .seconds {
+    grid-column: 9 / span 4;
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+  }
+
+  .second {
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--rule-deep);
+  }
+
+  .second:first-child {
+    border-top: 2px solid var(--ink);
+  }
+
+  .second-title {
+    font-size: clamp(1.625rem, 1.4rem + 0.9vw, 2.0625rem);
+    line-height: 1.1;
+  }
+
+  .second-summary {
+    margin: 0.9rem 0 0.8rem;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: #45473f;
+  }
+
+  .more {
+    margin: clamp(2.5rem, 5vw, 4rem) 0 0;
+  }
+
+  .more-inline {
+    margin: 1.75rem 0 0;
+  }
+
+  /* Topics */
+  .topics-heading {
+    max-width: 14em;
+  }
+
+  .topics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(2rem, 6vw, 6rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .topic {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    padding-block: 2rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .num {
+    padding-top: 0.5rem;
+    font-family: var(--sans);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    color: var(--terracotta-ink);
+  }
+
+  .topic p {
+    margin: 0.7rem 0 0;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: #45473f;
+  }
+
+  .topic .meta {
+    margin-top: 0.9rem;
+    color: var(--stone);
+  }
+
+  /* Archive */
+  .clips {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3rem clamp(1.5rem, 3.5vw, 3.5rem);
+  }
+
+  .clips > div {
+    display: flex;
+  }
+
+  /* About */
+  .about {
+    align-items: center;
+    row-gap: 2.5rem;
+  }
+
+  .about-photo {
+    grid-column: 1 / span 6;
+  }
+
+  .about-photo img {
+    aspect-ratio: 5 / 4;
+    object-fit: cover;
+  }
+
+  .about-text {
+    grid-column: 8 / span 5;
+  }
+
+  .about-quote {
+    margin-bottom: 1.5rem;
+    font-size: clamp(1.875rem, 1.4rem + 2vw, 2.875rem);
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.12;
+  }
+
+  /* Life stories */
+  .life {
+    background: #dfd9cb;
+  }
+
+  .life .label {
+    color: #6f432d;
+  }
+
+  .life .grid {
+    align-items: end;
+    row-gap: 3rem;
+  }
+
+  .life-head {
+    grid-column: 1 / span 7;
+  }
+
+  .life-list {
+    grid-column: 9 / span 4;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .life-list li {
+    padding-block: 1.4rem;
+    border-top: 1px solid #c3bbaa;
+  }
+
+  .life-list li:last-child {
+    border-bottom: 1px solid #c3bbaa;
+  }
+
+  .life-list h3 {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--olive);
+  }
+
+  .life-list p {
+    margin: 0.6rem 0 0;
+    font-size: 1rem;
+    line-height: 1.55;
+    color: #3d3f38;
+  }
+
+  .life-head h2 :global(em) {
+    color: var(--olive);
+  }
+
+  .life-head .lede {
+    max-width: 34rem;
+    margin: 2rem 0 0;
+  }
+
+  .life-action {
+    margin: 2.5rem 0 0;
+  }
+
+  /* Podcast */
+  .podcast {
+    row-gap: 2rem;
+  }
+
+  .podcast-head {
+    grid-column: 1 / span 4;
+  }
+
+  .podcast-quote {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--olive);
+  }
+
+  .episode {
+    grid-column: 6 / span 7;
+    padding-top: 1.75rem;
+    border-top: 2px solid var(--ink);
+  }
+
+  .episode-title {
+    margin: 0.75rem 0 1.25rem;
+  }
+
+  .episode p:not(.meta) {
+    max-width: 38rem;
+  }
+
+  @media (max-width: 60rem) {
+    .hero-text,
+    .head-main,
+    .head-side,
+    .lead,
+    .seconds,
+    .life-head,
+    .life-list,
+    .about-text,
+    .podcast-head,
+    .episode {
+      grid-column: 1 / -1;
+    }
+
+    .hero-photo {
+      grid-column: 1 / -1;
+      max-width: 24rem;
+      padding-right: 1.1rem;
+    }
+
+    .about-photo {
+      grid-column: 1 / -1;
+    }
+
+    .clips {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .topics {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (min-width: 40rem) and (max-width: 60rem) {
+    .clips {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

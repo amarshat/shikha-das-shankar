@@ -1,0 +1,105 @@
+---
+// A print story presented as type, the way it sat on the page: section
+// label, headline, deck and byline. No scan, no borrowed photograph.
+import type { Story } from '../lib/policy';
+import { genreLabel, storyPath } from '../lib/labels';
+import { href, publishedLabel } from '../lib/site';
+
+interface Props {
+  story: Story;
+}
+
+const { story } = Astro.props;
+const when = publishedLabel(story);
+---
+
+<article class:list={['clip', `clip--${story.medium}`]}>
+  <p class="slug">
+    <span class="kicker">{story.kicker || genreLabel(story)}</span>
+    {story.subject && <span class="subject">{story.subject}</span>}
+  </p>
+  <h3 class="headline">
+    <a href={href(storyPath(story))}>{story.title}</a>
+  </h3>
+  {story.deck && <p class="deck">{story.deck}</p>}
+  <p class="meta credit">
+    {story.originalByline && <span>By {story.originalByline}</span>}
+    <span><b>{story.publication}</b>{when && `, ${when}`}</span>
+  </p>
+</article>
+
+<style>
+  .clip {
+    display: flex;
+    flex-direction: column;
+    padding-top: 1.4rem;
+    border-top: 2px solid var(--ink);
+  }
+
+  .slug {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    margin: 0 0 1.1rem;
+    padding-left: 0.75rem;
+    border-left: 4px solid var(--terracotta);
+    font-family: var(--sans);
+    line-height: 1.25;
+  }
+
+  .kicker {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--olive);
+  }
+
+  .subject {
+    font-size: 0.8125rem;
+    color: var(--ink);
+  }
+
+  .headline {
+    font-family: var(--serif);
+    font-size: clamp(1.5rem, 1.3rem + 0.9vw, 1.9375rem);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+  }
+
+  .clip--magazine .headline {
+    font-family: var(--display);
+    font-size: clamp(1.875rem, 1.5rem + 1.5vw, 2.5rem);
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    line-height: 1.04;
+  }
+
+  .headline a {
+    color: var(--ink);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .headline a:hover {
+    color: var(--olive);
+  }
+
+  .deck {
+    margin: 0.9rem 0 0;
+    font-family: var(--display);
+    font-size: 1.3125rem;
+    font-style: italic;
+    line-height: 1.3;
+    color: #3b3e36;
+  }
+
+  .credit {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    margin: auto 0 0;
+    padding-top: 1.4rem;
+  }
+</style>

@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { href } from '../lib/site';
+---
+
+<BaseLayout title="Page not found" noindex>
+  <section class="lost">
+    <div class="wrap">
+      <p class="label label--rule">Page not found</p>
+      <h1 class="display-1">This page seems to have <em>wandered off.</em></h1>
+      <p class="lede">The story you were looking for is not at this address. The writing, though, is all still here.</p>
+      <p class="actions">
+        <a class="button" href={href('/writing/')}>Explore my writing <span aria-hidden="true">→</span></a>
+        <a class="button button--ghost" href={href('/')}>Back to the beginning</a>
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .lost {
+    padding-block: clamp(4rem, 12vw, 10rem);
+  }
+
+  h1 {
+    max-width: 12em;
+  }
+
+  h1 em {
+    color: var(--olive);
+  }
+
+  .lede {
+    max-width: 32rem;
+    margin: 2rem 0 0;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+    margin: 2.5rem 0 0;
+  }
+</style>

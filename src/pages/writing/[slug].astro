@@ -1,0 +1,384 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Closing from '../../components/Closing.astro';
+import PrintEdition from '../../components/PrintEdition.astro';
+import StoryLine from '../../components/StoryLine.astro';
+import { getPage, getStories, getStoryEntry } from '../../lib/catalogue';
+import { genreLabel, sourceLine } from '../../lib/labels';
+import type { Story } from '../../lib/policy';
+import { absolute, formatDate, href, isoDate } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const stories = await getStories();
+  return stories.map((story) => ({ params: { slug: story.slug }, props: { story } }));
+}
+
+interface Props {
+  story: Story;
+}
+
+const { story } = Astro.props;
+const site = (await getPage('site')).data;
+const home = (await getPage('home')).data;
+const topicTitles = Object.fromEntries(site.topics.map((topic) => [topic.slug, topic.title]));
+const topics = story.topics.map((slug) => ({ slug, title: topicTitles[slug] })).filter((topic) => topic.title);
+
+const entry = await getStoryEntry(story);
+const Content = entry ? (await render(entry)).Content : undefined;
+
+const isPrint = story.medium === 'newspaper' || story.medium === 'magazine';
+const readsHere = !isPrint && Boolean(Content);
+
+// A few more pieces a reader might follow this one with.
+const all = await getStories();
+const shares = (other: Story) => other.topics.filter((topic) => story.topics.includes(topic)).length;
+const related = all
+  .filter((other) => other.slug !== story.slug)
+  .map((other) => ({ other, score: shares(other) * 2 + (other.medium === story.medium ? 1 : 0) + (other.genre === story.genre ? 1 : 0) }))
+  .filter((item) => item.score > 1)
+  .sort((a, b) => b.score - a.score)
+  .slice(0, 3)
+  .map((item) => item.other);
+
+const jsonLd = readsHere && story.date
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: story.title,
+      description: story.description,
+      datePublished: isoDate(story.date),
+      author: { '@type': 'Person', name: site.name, url: absolute('/about/') },
+      mainEntityOfPage: absolute(`/writing/${story.slug}/`),
+      image: story.cover ? absolute(story.cover) : undefined,
+      isBasedOn: story.url,
+    }
+  : undefined;
+---
+
+<BaseLayout title={story.title} description={story.description} image={story.cover} type="article" jsonLd={jsonLd}>
+  <nav class="wrap crumbs meta" aria-label="Breadcrumb">
+    <a href={href('/writing/')}><span aria-hidden="true">←</span> All writing</a>
+    {story.isDraft && <span class="draft">Draft, not public</span>}
+    {story.isPrivate && <span class="draft">Private preview, rights not yet confirmed</span>}
+  </nav>
+
+  {
+    isPrint && (
+      <PrintEdition story={story} topicTitles={topicTitles}>
+        {Content && <Content />}
+      </PrintEdition>
+    )
+  }
+
+  {
+    readsHere && Content && (
+      <article class="essay">
+        <header class="wrap essay-head">
+          <p class="label">
+            {genreLabel(story)}
+            {story.date && ` · ${formatDate(story.date)}`}
+          </p>
+          <h1 class="display-1">{story.title}</h1>
+          <p class="standfirst">{story.description}</p>
+          <p class="meta by">By {site.name}</p>
+        </header>
+
+        {story.cover && (
+          <figure class="wrap photo essay-cover">
+            <img src={href(story.cover)} alt={story.coverAlt ?? ''} />
+            {story.coverCredit && <figcaption>{story.coverCredit}</figcaption>}
+          </figure>
+        )}
+
+        <div class="wrap">
+          <div class="prose prose--dropcap essay-body">
+            <Content />
+          </div>
+
+          <footer class="essay-foot">
+            <span class="endmark" aria-hidden="true" />
+            {story.url && (
+              <p class="meta">
+                First published {story.publication !== 'Journal' && <>in <b>{story.publication}</b></>}
+                {story.date && `, ${formatDate(story.date)}`}.{' '}
+                <a href={story.url} rel="noopener noreferrer">See the original</a>
+              </p>
+            )}
+            {topics.length > 0 && (
+              <p class="meta">
+                Filed under{' '}
+                {topics.map((topic, index) => (
+                  <>
+                    {index > 0 && ', '}
+                    <a href={href(`/writing/?topic=${topic.slug}`)}>{topic.title}</a>
+                  </>
+                ))}
+              </p>
+            )}
+          </footer>
+        </div>
+      </article>
+    )
+  }
+
+  {
+    !isPrint && !readsHere && (
+      <article class="linkout">
+        <div class="wrap grid">
+          <header class="linkout-head">
+            <p class="label label--rule">
+              {genreLabel(story)}
+              {topics[0] && ` · ${topics[0].title}`}
+            </p>
+            <h1 class="display-1">{story.title}</h1>
+            {story.series && <p class="series meta">{story.series}</p>}
+          </header>
+
+          <div class="linkout-main">
+            {story.firstLine && (
+              <blockquote class="first-line">
+                <p>{story.firstLine}</p>
+                <footer class="meta">The opening line</footer>
+              </blockquote>
+            )}
+            <p class="lede">{story.description}</p>
+            {story.url && (
+              <p class="go">
+                <a class="button" href={story.url} rel="noopener noreferrer">
+                  Read the full story at {story.publication} <span aria-hidden="true">↗</span>
+                </a>
+              </p>
+            )}
+          </div>
+
+          <dl class="facts">
+            <div>
+              <dt>Published in</dt>
+              <dd>{story.publication}</dd>
+            </div>
+            {story.date && (
+              <div>
+                <dt>Date</dt>
+                <dd><time datetime={isoDate(story.date)}>{formatDate(story.date)}</time></dd>
+              </div>
+            )}
+            <div>
+              <dt>Form</dt>
+              <dd>{genreLabel(story)}</dd>
+            </div>
+            {topics.length > 0 && (
+              <div>
+                <dt>Subject</dt>
+                <dd>
+                  {topics.map((topic, index) => (
+                    <>
+                      {index > 0 && ', '}
+                      <a href={href(`/writing/?topic=${topic.slug}`)}>{topic.title}</a>
+                    </>
+                  ))}
+                </dd>
+              </div>
+            )}
+          </dl>
+        </div>
+      </article>
+    )
+  }
+
+  {
+    related.length > 0 && (
+      <section class="related" aria-labelledby="related-heading">
+        <div class="wrap">
+          <h2 id="related-heading" class="related-title">Read next</h2>
+          {related.map((other) => <StoryLine story={other} topicTitles={topicTitles} />)}
+        </div>
+      </section>
+    )
+  }
+
+  <Closing heading={home.closingHeading} text={home.closingText} cta={home.closingCta} />
+</BaseLayout>
+
+<style>
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
+    padding-block: 1.5rem 0;
+  }
+
+  .crumbs a {
+    color: var(--stone);
+    text-decoration: none;
+    letter-spacing: 0.04em;
+  }
+
+  .crumbs a:hover {
+    color: var(--ink);
+  }
+
+  .draft {
+    padding: 0.15rem 0.5rem;
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  /* Essay */
+  .essay {
+    padding-block: clamp(2.5rem, 6vw, 5rem) var(--section);
+  }
+
+  .essay-head {
+    max-width: calc(52rem + 2 * var(--gutter));
+    text-align: center;
+  }
+
+  .essay-head .label {
+    margin-bottom: 1.75rem;
+  }
+
+  .standfirst {
+    max-width: 36rem;
+    margin: 1.75rem auto 0;
+    font-family: var(--display);
+    font-size: clamp(1.375rem, 1.2rem + 0.9vw, 1.75rem);
+    font-style: italic;
+    line-height: 1.3;
+    color: #3b3e36;
+  }
+
+  .by {
+    margin: 1.75rem 0 0;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+  }
+
+  .essay-cover {
+    max-width: calc(60rem + 2 * var(--gutter));
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .essay-body {
+    margin: clamp(2.5rem, 5vw, 4rem) auto 0;
+  }
+
+  .essay-foot {
+    max-width: 40rem;
+    margin: 3rem auto 0;
+  }
+
+  .essay-foot p {
+    margin: 0.4rem 0 0;
+  }
+
+  .endmark {
+    display: block;
+    width: 4rem;
+    height: 1px;
+    margin-bottom: 2rem;
+    background: var(--terracotta);
+  }
+
+  /* Published elsewhere */
+  .linkout {
+    padding-block: clamp(2.5rem, 6vw, 5rem) var(--section);
+  }
+
+  .linkout .grid {
+    row-gap: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .linkout-head {
+    grid-column: 1 / span 10;
+  }
+
+  .series {
+    margin: 1.25rem 0 0;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+  }
+
+  .linkout-main {
+    grid-column: 1 / span 7;
+  }
+
+  .first-line {
+    margin: 0 0 2.25rem;
+    padding-left: 1.5rem;
+    border-left: 2px solid var(--terracotta);
+  }
+
+  .first-line p {
+    margin: 0;
+    font-family: var(--display);
+    font-size: clamp(1.625rem, 1.3rem + 1.4vw, 2.375rem);
+    font-style: italic;
+    line-height: 1.2;
+  }
+
+  .first-line footer {
+    margin-top: 0.7rem;
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .go {
+    margin: 2.25rem 0 0;
+  }
+
+  .facts {
+    grid-column: 9 / span 4;
+    margin: 0;
+    align-self: start;
+  }
+
+  .facts div {
+    padding-block: 0.8rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .facts div:last-child {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .facts dt {
+    font-family: var(--sans);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--stone);
+  }
+
+  .facts dd {
+    margin: 0.2rem 0 0;
+    font-size: 1.0625rem;
+    line-height: 1.4;
+  }
+
+  /* Related */
+  .related {
+    padding-bottom: var(--section);
+  }
+
+  .related-title {
+    margin-bottom: 1.25rem;
+    font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+    font-style: italic;
+    font-weight: 400;
+    color: var(--olive);
+  }
+
+  @media (max-width: 60rem) {
+    .linkout-head,
+    .linkout-main,
+    .facts {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

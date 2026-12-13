@@ -8,6 +8,8 @@
 // 3. Turns a photograph standing alone in a paragraph into a <figure>, with
 //    its Markdown title as the caption, and lazy-loads it.
 // 4. Marks links that leave the site.
+// 5. In a print transcription, leaves printed web addresses as plain words.
+//    An address printed years ago may belong to anyone today.
 
 const UNSAFE_RAW = /<\s*(script|iframe|object|embed|style|link|meta|form|base)\b|\son\w+\s*=|javascript:/i;
 const SAFE_SCHEME = /^(https?:|mailto:|tel:|#|\/|\.{1,2}\/)/i;
@@ -19,7 +21,12 @@ function withBase(base, url) {
   return root + url;
 }
 
+/** True for the files of the print archive. */
+const isPrintArchive = (path) => /[\\/]content[\\/]archive[\\/]/.test(String(path ?? ''));
+
 export default function rehypeEditorial({ base = '/' } = {}) {
+  let plainAddresses = false;
+
   function walk(node) {
     if (!node.children) return;
     node.children = node.children.filter((child) => !(child.type === 'raw' && UNSAFE_RAW.test(child.value)));
@@ -38,7 +45,8 @@ export default function rehypeEditorial({ base = '/' } = {}) {
         if (!SAFE_SCHEME.test(href)) {
           delete child.properties.href;
         } else if (/^https?:/i.test(href)) {
-          child.properties.rel = ['noopener', 'noreferrer'];
+          if (plainAddresses) delete child.properties.href;
+          else child.properties.rel = ['noopener', 'noreferrer'];
         } else {
           child.properties.href = withBase(base, href);
         }
@@ -72,7 +80,10 @@ export default function rehypeEditorial({ base = '/' } = {}) {
     });
   }
 
-  return (tree) => walk(tree);
+  return (tree, file) => {
+    plainAddresses = isPrintArchive(file?.path);
+    walk(tree);
+  };
 }
 
-export { withBase };
+export { withBase, isPrintArchive };

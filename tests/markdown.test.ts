@@ -3,9 +3,9 @@ import rehypeEditorial, { withBase } from '../src/lib/rehype-editorial.mjs';
 
 const el = (tagName: string, properties: Record<string, any> = {}, children: any[] = []) => ({ type: 'element', tagName, properties, children });
 const text = (value: string) => ({ type: 'text', value });
-const run = (children: any[], base = '/site') => {
+const run = (children: any[], base = '/site', path?: string) => {
   const tree = { type: 'root', children };
-  rehypeEditorial({ base })(tree);
+  rehypeEditorial({ base })(tree, path ? { path } : undefined);
   return tree.children;
 };
 
@@ -68,5 +68,14 @@ describe('article text', () => {
     const [p] = run([el('p', {}, [text('See '), el('img', { src: '/uploads/a.jpg', alt: '' })])]);
     expect(p.tagName).toBe('p');
     expect(p.children[1].properties.src).toBe('/site/uploads/a.jpg');
+  });
+
+  it('leaves web addresses printed in an old article as plain words', () => {
+    const link = () => el('a', { href: 'http://www.example.gov.in/' }, [text('http://www.example.gov.in/')]);
+    const [printed] = run([link()], '/site', '/repo/src/content/archive/a-story.md');
+    expect(printed.properties.href).toBeUndefined();
+    expect(printed.children[0].value).toBe('http://www.example.gov.in/');
+    const [essay] = run([link()], '/site', '/repo/src/content/journal/an-essay.md');
+    expect(essay.properties.href).toBe('http://www.example.gov.in/');
   });
 });

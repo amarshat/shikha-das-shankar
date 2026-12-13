@@ -489,7 +489,7 @@ const facts = [
   }
 
   /* A magazine piece opens on a raised initial */
-  .edition--magazine .body > :global(p:first-child)::first-letter {
+  .edition--magazine .body > :global(p:first-child:not(:has(> strong:only-child)))::first-letter {
     float: left;
     margin: 0.06em 0.06em 0 0;
     font-family: var(--display);

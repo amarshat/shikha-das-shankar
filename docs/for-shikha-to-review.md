@@ -30,7 +30,7 @@ The print archive now has its own page, laid out like the front page of a newspa
 
 **Hindustan Times.** All ten pieces are published in full. Each page shows the clipping itself, cropped to her article, and the full text set again from the clipping, word for word. Amar asked for this. The newspaper and its photographers hold rights in the pages and the photographs, so this is Shikha's call to confirm: each piece has three switches in Pages CMS (full text, scan, photograph) and any of them can be turned off at any time.
 
-**Magazines.** The Dataquest and Good Governance pieces show the opening page of the article as an image, with the headline and my summary. Their full text is not on the site. The three Sustainuance pieces and the YouTube interview have no image yet.
+**Magazines.** All thirteen magazine pieces show a page of the article as an image (the opening page for Dataquest and Good Governance, the whole spread for Sustainuance), with the headline and my summary. Their full text is not on the site.
 
 **Kept exactly as printed.** The transcriptions keep the paper's own slips, because a restored article should match the clipping beside it. For example "Mother Diary" (once) in the phone booth piece, "chorographer" and "doctors advice" in the wedding dance profile, "illustrattions" in the illustrator profile, and "well-heeled as well commoners" in the tonga piece. If she would rather these were quietly corrected, they can be.
 

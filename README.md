@@ -38,7 +38,7 @@ The rules are in one small module, `src/lib/policy.ts`, and are covered by `test
 - A piece is public only when `published: true`. Anything else is a draft and is left out of every page, list, feed, sitemap and search index. New journal pieces start as drafts.
 - Journal text is always shown. Text from anywhere else is shown only when `fullTextCleared: true`.
 - A clipping's scan needs `scanCleared: true`, and its photograph needs `photosCleared: true`. Each right is separate: clearing the text does not release the scan.
-- The ten Hindustan Times pieces are switched on for text and scan, and nine magazine pieces show their opening page, at the owner's request. Rights in those pages sit with the publications and photographers, so each switch can be turned off again per piece.
+- The ten Hindustan Times pieces are switched on for text and scan, and the thirteen magazine pieces show a page of the article, at the owner's request. Rights in those pages sit with the publications and photographers, so each switch can be turned off again per piece.
 - Missing flags count as "no".
 - Unknown dates stay unknown. Nothing fills them in.
 

@@ -13,7 +13,8 @@ topics:
 layout: magazine-feature
 description: "How the Reserve Bank of India's business correspondent model brought a bank to villages that had never had a branch: an agent who opens accounts and handles withdrawals at the doorstep."
 fullTextCleared: false
-scanCleared: false
+scan: /uploads/clippings/price-less-accounts.jpg
+scanCleared: true
 photosCleared: false
 featured: false
 published: true

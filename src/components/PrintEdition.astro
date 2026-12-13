@@ -23,13 +23,13 @@ const reconstructionNote =
   (story.originalByline ? `, under the byline ${story.originalByline}` : '') +
   '. The words are as printed. The layout is a modern setting of the page, not a facsimile.';
 const clippingNote =
-  `${story.medium === 'magazine' ? 'The opening page' : 'The clipping'}, as it ran in ${story.publication}` +
+  `${story.medium === 'magazine' ? 'The page' : 'The clipping'}, as it ran in ${story.publication}` +
   (when ? `, ${when}.` : '.') +
   (story.scanCredit ? ` Photographs: ${story.scanCredit}.` : '') +
   ' Select it to read it at full size.';
 const archiveNote =
   'This piece belongs to my print archive. ' +
-  (story.scan ? 'Its opening page, headline' : 'Its headline') +
+  (story.scan ? 'The page as printed, its headline' : 'Its headline') +
   (story.deck ? ', standfirst' : '') +
   ' and a short description are shown here. The full article remains with the publication that first printed it.';
 const facts = [

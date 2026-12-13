@@ -96,6 +96,12 @@ These need your own sign-in, so they have not been done.
 5. Under **Collaborators**, invite an email address of your own first and try the editor as Shikha would: save a draft journal piece, upload a photograph, read it on the review copy, publish, edit, unpublish. Check each save produces a commit and a green run under Actions, and that the draft never appears on the site. Remove the test piece afterwards (delete its file in Git).
 6. Invite Shikha's email address and send her `docs/author-guide.md` and her review address.
 
+## The contact form
+
+Out of the box the form on the Contact page sends nothing. It opens the visitor's own email app with their note ready.
+
+To have notes delivered to Shikha's inbox instead, she creates a form at formspree.io and sends its address, which looks like `https://formspree.io/f/abcdwxyz`. Add it to `src/content/pages/contact.md` as `formEndpoint:` and push. The form then gains an email field, posts to that address and says thank you on the page. The address is not a secret (it is in the page for anyone to see), and the build refuses anything that is not a Formspree form address. To change the line under the form, set `formNoteSend:` in the same file.
+
 ## Launch checklist
 
 - [ ] Shikha has approved the copy listed in `docs/for-shikha-to-review.md`.

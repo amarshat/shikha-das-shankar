@@ -5,6 +5,13 @@ import { emphasis, href } from '../../lib/site';
 
 const site = (await getPage('site')).data;
 const page = (await getPage('contact')).data;
+
+// With a form address set, a note is sent straight to Shikha's inbox.
+// Without one, the form opens the visitor's own email app.
+const endpoint = page.formEndpoint;
+const sendNote =
+  page.formNoteSend ??
+  'Your note comes straight to my inbox. It is delivered by Formspree, a form service, and is never shown on this site.';
 ---
 
 <BaseLayout title="Contact" description={page.intro}>
@@ -59,11 +66,28 @@ const page = (await getPage('contact')).data;
         <p class="muted">{page.privacyNote}</p>
       </header>
 
-      <form class="note" data-note data-to={site.email} hidden>
+      <form
+        class="note"
+        data-note
+        data-to={site.email}
+        data-endpoint={endpoint}
+        action={endpoint}
+        method={endpoint ? 'post' : undefined}
+        hidden={!endpoint}
+      >
         <div class="field">
           <label for="note-name">Your name</label>
           <input id="note-name" name="name" type="text" autocomplete="name" required />
         </div>
+
+        {
+          endpoint && (
+            <div class="field">
+              <label for="note-email">Your email address, so I can write back</label>
+              <input id="note-email" name="email" type="email" autocomplete="email" required />
+            </div>
+          )
+        }
 
         <div class="field">
           <label for="note-kind">What kind of writing project do you have in mind?</label>
@@ -77,43 +101,83 @@ const page = (await getPage('contact')).data;
           <textarea id="note-message" name="message" rows="6" required></textarea>
         </div>
 
-        <p class="form-note meta" id="note-help">{page.formNote}</p>
+        {
+          endpoint && (
+            <p class="trap" aria-hidden="true">
+              <label for="note-website">Leave this empty</label>
+              <input id="note-website" name="_gotcha" type="text" tabindex="-1" autocomplete="off" />
+            </p>
+          )
+        }
+
+        <p class="form-note meta" id="note-help">{endpoint ? sendNote : page.formNote}</p>
         <p>
           <button class="button" type="submit" aria-describedby="note-help">
-            Open my email <span aria-hidden="true">→</span>
+            {endpoint ? 'Send my note' : 'Open my email'} <span aria-hidden="true">→</span>
           </button>
         </p>
         <p class="status meta" data-status role="status" aria-live="polite"></p>
       </form>
 
-      <noscript>
-        <p class="no-form">
-          Write to me at <a href={`mailto:${site.email}`}>{site.email}</a>.
-        </p>
-      </noscript>
+      {
+        !endpoint && (
+          <noscript>
+            <p class="no-form">
+              Write to me at <a href={`mailto:${site.email}`}>{site.email}</a>.
+            </p>
+          </noscript>
+        )
+      }
     </div>
   </section>
 </BaseLayout>
 
 <script>
-  // The site has no server, so nothing here is sent or stored. The form
+  // The site has no server of its own. With a form address set, the note is
+  // posted to the form service, which emails it on. Without one, the form
   // composes an email in the visitor's own mail app, for them to send.
   const form = document.querySelector<HTMLFormElement>('[data-note]');
   if (form) {
     form.hidden = false;
     const status = form.querySelector<HTMLElement>('[data-status]');
-    form.addEventListener('submit', (event) => {
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const to = form.dataset.to ?? '';
+    const endpoint = form.dataset.endpoint;
+    const say = (words: string) => {
+      if (status) status.textContent = words;
+    };
+
+    form.addEventListener('submit', async (event) => {
       event.preventDefault();
       const data = new FormData(form);
       const name = String(data.get('name') ?? '').trim();
       const kind = String(data.get('kind') ?? '').trim();
       const message = String(data.get('message') ?? '').trim();
       const subject = `${kind || 'A note'}, from ${name}`;
-      const body = `${message}\n\n${name}`;
-      const to = form.dataset.to ?? '';
-      location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      if (status) {
-        status.textContent = `Your email app should now be open with your note. If nothing happened, please write to ${to} directly.`;
+
+      if (!endpoint) {
+        const body = `${message}\n\n${name}`;
+        location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        say(`Your email app should now be open with your note. If nothing happened, please write to ${to} directly.`);
+        return;
+      }
+
+      data.set('_subject', subject);
+      if (button) button.disabled = true;
+      say('Sending your note.');
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          body: data,
+          headers: { Accept: 'application/json' },
+        });
+        if (!response.ok) throw new Error(String(response.status));
+        form.reset();
+        say('Thank you. Your note is on its way to me, and I will write back soon.');
+      } catch {
+        say(`Sorry, your note could not be sent. Please write to ${to} directly.`);
+      } finally {
+        if (button) button.disabled = false;
       }
     });
   }
@@ -250,6 +314,20 @@ const page = (await getPage('contact')).data;
     outline: 2px solid var(--olive);
     outline-offset: 1px;
     border-color: var(--olive);
+  }
+
+  /* A field people never see. Only automated spam fills it in. */
+  .trap {
+    position: absolute;
+    left: -200vw;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  button:disabled {
+    opacity: 0.6;
+    cursor: progress;
   }
 
   .form-note {

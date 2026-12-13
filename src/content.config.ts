@@ -224,6 +224,10 @@ const contact = page(
     formNote: text,
     projectTypes: z.array(text),
     privacyNote: text,
+    // The address a Formspree form posts to. While it is empty the contact
+    // form opens the visitor's own email app instead of sending anything.
+    formEndpoint: optional(z.string().regex(/^https:\/\/formspree\.io\/f\/[A-Za-z0-9]+$/)),
+    formNoteSend: optional(text),
   }),
 );
 

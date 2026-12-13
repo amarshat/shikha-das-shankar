@@ -521,6 +521,36 @@ const facts = [
     font-weight: 600;
   }
 
+  /* A chart set as a table has no column headings to show */
+  .body :global(thead:not(:has(th:not(:empty)))) {
+    display: none;
+  }
+
+  .body :global(tbody tr:first-child td) {
+    border-top: 2px solid var(--ink);
+  }
+
+  .body :global(td[align='right']),
+  .body :global(th[align='right']) {
+    padding-right: 0;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .edition .body :global(h4) {
+    margin: 1.4em 0 0.1em;
+    font-family: var(--sans);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: 0;
+    break-after: avoid;
+  }
+
+  .body :global(h4 + p) {
+    text-indent: 0;
+  }
+
   /* Below a rule: the boxes and panels that ran beside the story */
   .body :global(hr) {
     column-span: all;

@@ -16,7 +16,7 @@ rightsNote: >-
   Articles remain the property of their original publishers and are linked or
   shown here as a record of my work. To raise a correction or a rights
   question, please write to me.
-shareImage: /uploads/portraits/shikha-portrait-square.webp
+shareImage: /uploads/share-card.jpg
 topics:
   - slug: people-and-society
     title: People and Society

@@ -1,0 +1,94 @@
+# Shikha Das Shankar
+
+The portfolio website of Shikha Das Shankar, writer, journalist and podcast host. A static site built with Astro, published on GitHub Pages, and edited through Pages CMS so that Shikha can add writing without touching code.
+
+- Review site: https://amarshat.github.io/shikha-das-shankar/
+- Editing: https://app.pagescms.org (after the one-time setup below)
+- For Shikha: [docs/author-guide.md](docs/author-guide.md)
+- Open questions for her: [docs/for-shikha-to-review.md](docs/for-shikha-to-review.md)
+
+## Running it
+
+Needs Node 22.23 or newer.
+
+```sh
+npm install
+npm run dev        # local site, drafts visible, at /shikha-das-shankar/
+npm run verify     # content check, tests, build, then a check of the built files
+```
+
+## How the content is organised
+
+Everything Shikha can edit is a Markdown file under `src/content/`. Photographs go in `public/uploads/`.
+
+| Folder | What it holds | How it appears |
+| --- | --- | --- |
+| `journal/` | Essays that live on this site | Full text, read here |
+| `published/` | Articles on other websites | Headline, summary and a link out |
+| `archive/` | Newspaper and magazine clippings | A typographic clipping, with full text only when cleared |
+| `podcasts/` | Podcast episodes | Episode card, YouTube plays on click |
+| `pages/` | Copy for each page, name, email, subjects | The words on the pages themselves |
+
+All three kinds of writing share one index at `/writing/` and one address pattern, `/writing/<file-name>/`. Medium (journal, online, newspaper, magazine), form (feature, profile, essay and so on) and subject are separate fields, so a magazine profile about technology is filed as exactly that. The allowed values live in `src/lib/taxonomy.ts` and are mirrored in `.pages.yml`. A test fails if the two drift apart.
+
+## Publishing rules
+
+The rules are in one small module, `src/lib/policy.ts`, and are covered by `tests/policy.test.ts`.
+
+- A piece is public only when `published: true`. Anything else is a draft and is left out of every page, list, feed, sitemap and search index. New journal pieces start as drafts.
+- Journal text is always shown. Text from anywhere else is shown only when `fullTextCleared: true`.
+- A clipping's scan needs `scanCleared: true`, and its photograph needs `photosCleared: true`. Each right is separate: clearing the text does not release the scan.
+- Missing flags count as "no".
+- Unknown dates stay unknown. Nothing fills them in.
+
+After each build, `scripts/check-dist.mjs` reads the generated files and fails if a draft, uncleared text, an uncleared image, a private link or a broken internal link is found.
+
+Drafts are hidden from the website, but they are not private. This repository is public, so a saved draft, an uploaded photograph and every old version can be read here. Anything confidential should stay out of the repository until it is ready to publish.
+
+## Private preview of the print reconstructions
+
+Full transcriptions of print articles whose republication is not yet confirmed belong in `private/archive/`, which Git ignores. To see them laid out as restored newspaper pages on your own machine:
+
+```sh
+npm run dev:private
+```
+
+When Shikha confirms she may republish one, move its file to `src/content/archive/` and commit it.
+
+## Deployment
+
+`.github/workflows/deploy.yml` runs on every push to `main`, which includes each save made in Pages CMS. It checks the content, runs the tests, builds, checks the built files, and publishes with GitHub's official Pages actions. A run can be repeated by hand from the Actions tab.
+
+If a save breaks the build, the live site stays as it was and the failed run is visible under Actions with the reason. To undo a bad change, revert the commit on `main` (`git revert <commit>` and push, or the Revert button on GitHub) and the site rebuilds.
+
+The site address and base path come from GitHub Pages itself, so a custom domain needs no code change.
+
+## One-time setup for Pages CMS (Amar)
+
+These need your own sign-in, so they have not been done.
+
+1. Go to https://app.pagescms.org and sign in with GitHub as `amarshat`.
+2. Install the Pages CMS GitHub App. Choose **Only select repositories** and pick `shikha-das-shankar` only.
+3. Open the project and choose the `main` branch. You should see **Writing**, **Pages** and **Photographs** in the sidebar. If the configuration is reported as invalid, the message will point at `.pages.yml`.
+4. Under **Collaborators**, invite an email address of your own first and try the editor as Shikha would: save a draft journal piece, upload a photograph, publish, edit, unpublish. Check each save produces a commit and a green run under Actions, and that the draft never appears on the site. Remove the test piece afterwards (delete its file in Git).
+5. Invite Shikha's email address and send her `docs/author-guide.md`.
+
+## Launch checklist
+
+- [ ] Shikha has approved the copy listed in `docs/for-shikha-to-review.md`.
+- [ ] Pages CMS has been tested end to end with a real collaborator sign-in.
+- [ ] Decide the web address. For a custom domain, set it under Settings, Pages.
+- [ ] Set the repository variable `ALLOW_INDEXING` to `1` (Settings, Secrets and variables, Actions, Variables) and re-run the workflow. Until then every page asks search engines not to list it.
+
+## What has and has not been tested
+
+| Check | Result |
+| --- | --- |
+| Site builds, 53 pages | Passed locally |
+| Content rules, Markdown safety, CMS choices match the site (46 tests) | Passed locally |
+| Drafts, uncleared text and private links absent from the built files | Passed locally |
+| Internal links and images resolve under the project base path | Passed locally |
+| Layout at 1440, 390 and 320 pixels wide, no sideways scrolling | Checked by screenshot |
+| `.pages.yml` against the Pages CMS documentation | Read against the docs, not loaded in the app |
+| Signing in as a collaborator, saving, uploading, publishing from the CMS | Not tested, needs the app installed |
+| Two entries given the same title in the CMS | Not tested. The build refuses two pieces with the same address, so nothing is silently replaced on the site |

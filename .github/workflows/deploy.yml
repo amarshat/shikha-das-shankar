@@ -52,6 +52,9 @@ jobs:
 
       - name: Check what will be published
         run: npm run check:dist
+        env:
+          # The check insists on a noindex tag on every page until launch.
+          ALLOW_INDEXING: ${{ vars.ALLOW_INDEXING }}
 
       # A second copy of the site that includes drafts, under a secret address,
       # so a piece can be read as it will appear before it is published.

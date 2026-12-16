@@ -10,7 +10,7 @@
 // read it. It is never linked from the public site, never listed in the
 // sitemap, and asks search engines not to index it.
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -57,6 +57,14 @@ function main() {
   // No feed and no sitemap for the review copy: nothing should advertise it.
   for (const name of ['sitemap-index.xml', 'sitemap-0.xml', 'journal.xml', 'robots.txt']) {
     rmSync(path.join(out, name), { force: true });
+  }
+
+  // Drafts must never reach a search engine, even after the public site is launched.
+  const pages = readdirSync(out, { recursive: true }).filter((file) => String(file).endsWith('.html'));
+  const open = pages.filter((file) => !readFileSync(path.join(out, String(file)), 'utf8').includes('noindex'));
+  if (open.length) {
+    console.error(`${open.length} page(s) of the review copy are missing the noindex tag, for example ${open[0]}.`);
+    process.exit(1);
   }
 
   const target = path.join(dist, 'review', key);

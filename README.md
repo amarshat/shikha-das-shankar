@@ -106,8 +106,8 @@ To have notes delivered to Shikha's inbox instead, she creates a form at formspr
 
 - [ ] Shikha has approved the copy listed in `docs/for-shikha-to-review.md`.
 - [ ] Pages CMS has been tested end to end with a real collaborator sign-in.
-- [ ] Decide the web address. For a custom domain, set it under Settings, Pages.
-- [ ] Set the repository variable `ALLOW_INDEXING` to `1` (Settings, Secrets and variables, Actions, Variables) and re-run the workflow. Until then every page asks search engines not to list it.
+- [x] Decide the web address. It is shikhadasshankar.com, set under Settings, Pages, with HTTPS enforced.
+- [x] Repository variable `ALLOW_INDEXING` is `1` (Settings, Secrets and variables, Actions, Variables), so search engines may list the site and `robots.txt` points them to the sitemap. To hide the site again, delete the variable and re-run the workflow. The review copy is never listed, whatever this is set to.
 
 ## What has and has not been tested
 

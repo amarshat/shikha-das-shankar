@@ -6,10 +6,11 @@ import shrinkUploads from './src/lib/shrink-uploads.mjs';
 import pruneUploads from './src/lib/prune-uploads.mjs';
 import makeThumbs from './src/lib/make-thumbs.mjs';
 
-// Where the site lives. Defaults suit GitHub Pages project hosting.
-// For a custom domain set SITE_URL=https://example.com and BASE_PATH=/
-const site = process.env.SITE_URL || 'https://amarshat.github.io';
-const base = process.env.BASE_PATH || '/shikha-das-shankar';
+// Where the site lives. The deploy workflow passes in whatever GitHub Pages
+// reports, so a change of domain needs no change here. Until GitHub has issued
+// the certificate it reports an http address; the site's own links always say https.
+const site = (process.env.SITE_URL || 'https://shikhadasshankar.com').replace(/^http:/, 'https:');
+const base = process.env.BASE_PATH || '/';
 
 const showsDrafts = ['REVIEW_BUILD', 'SHOW_DRAFTS', 'PRIVATE_PREVIEW'].some((name) => process.env[name] === '1');
 

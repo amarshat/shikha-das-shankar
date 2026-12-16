@@ -2,7 +2,7 @@
 
 The portfolio website of Shikha Das Shankar, writer, journalist and podcast host. A static site built with Astro, published on GitHub Pages, and edited through Pages CMS so that Shikha can add writing without touching code.
 
-- Review site: https://amarshat.github.io/shikha-das-shankar/
+- Website: https://shikhadasshankar.com/
 - Editing: https://app.pagescms.org (after the one-time setup below)
 - For Shikha: [docs/author-guide.md](docs/author-guide.md)
 - Open questions for her: [docs/for-shikha-to-review.md](docs/for-shikha-to-review.md)
@@ -13,7 +13,7 @@ Needs Node 22.23 or newer.
 
 ```sh
 npm install
-npm run dev        # local site, drafts visible, at /shikha-das-shankar/
+npm run dev        # local site, drafts visible, at http://localhost:4321/
 npm run verify     # content check, tests, build, then a check of the built files
 ```
 

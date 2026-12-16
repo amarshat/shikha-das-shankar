@@ -43,7 +43,7 @@ function main() {
     process.exit(1);
   }
 
-  const base = process.env.BASE_PATH || '/shikha-das-shankar';
+  const base = process.env.BASE_PATH || '/';
   const out = path.join(root, 'dist-review');
   rmSync(out, { recursive: true, force: true });
 
